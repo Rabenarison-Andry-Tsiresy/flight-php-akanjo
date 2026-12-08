@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Mon panier | Akanjo</title>
 	<link rel="stylesheet" href="/assets/auth.css">
+	<script src="/assets/cart-storage.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 	<script src="/assets/cart.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 <body>
@@ -48,7 +49,10 @@
 			</div>
 			<p class="cart-note">Le stock peut changer; il sera vérifié à nouveau lors de la validation de la commande.</p>
 
-			<p class="switch-link"><a href="/">Retour à l’accueil</a></p>
+			<div class="home-actions cart-actions">
+				<a class="button-link" href="/checkout">Passer à la commande</a>
+				<a class="button-link secondary" href="/">Retour à l’accueil</a>
+			</div>
 			<?php if (!$products): ?>
 				<p class="message info" role="status">Aucun produit n’est actuellement disponible.</p>
 			<?php endif; ?>

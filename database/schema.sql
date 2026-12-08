@@ -12,6 +12,7 @@ CREATE TABLE users (
 
 CREATE TABLE customers (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
     name       TEXT NOT NULL,
     phone      TEXT,
     email      TEXT UNIQUE,
@@ -44,6 +45,10 @@ CREATE TABLE orders (
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
     status      TEXT NOT NULL DEFAULT 'en_attente'
                 CHECK (status IN ('en_attente', 'payee', 'livree', 'annulee')),
+    delivery_phone   TEXT,
+    delivery_address TEXT,
+    payment_method   TEXT NOT NULL DEFAULT 'a_la_livraison'
+                     CHECK (payment_method = 'a_la_livraison'),
     total       INTEGER NOT NULL DEFAULT 0 CHECK (total >= 0),
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -59,3 +64,5 @@ CREATE TABLE order_lines (
 CREATE INDEX idx_products_category ON products(category_id);
 CREATE INDEX idx_orders_customer   ON orders(customer_id);
 CREATE INDEX idx_lines_order       ON order_lines(order_id);
+CREATE UNIQUE INDEX idx_customers_user_id_active
+    ON customers(user_id) WHERE user_id IS NOT NULL AND deleted_at IS NULL;

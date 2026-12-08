@@ -6,7 +6,6 @@
 		return;
 	}
 
-	var storageKey = 'akanjo_cart';
 	var productSelect = document.getElementById('cart-product');
 	var quantityInput = document.getElementById('cart-quantity');
 	var productInfo = document.getElementById('cart-product-info');
@@ -34,58 +33,23 @@
 	}
 
 	function loadCart() {
-		var saved;
-		try {
-			saved = window.localStorage.getItem(storageKey);
-		} catch (error) {
+		var saved = window.AkanjoCartStorage.read();
+		if (saved.error === 'storage') {
 			showMessage('Le stockage local est inaccessible; votre panier ne pourra pas être conservé après fermeture.', 'error');
-			return [];
-		}
-		if (saved === null) {
-			return [];
-		}
-
-		var parsed;
-		try {
-			parsed = JSON.parse(saved);
-		} catch (error) {
+		} else if (saved.error === 'corrupt') {
 			showMessage('Le panier enregistré est illisible. Ajoutez un article pour le remplacer.', 'error');
-			return [];
-		}
-		if (!Array.isArray(parsed)) {
+		} else if (saved.error === 'invalid') {
 			showMessage('Le panier enregistré est invalide. Ajoutez un article pour le remplacer.', 'error');
-			return [];
 		}
-
-		var merged = {};
-		for (var i = 0; i < parsed.length; i += 1) {
-			var line = parsed[i];
-			if (!line || !Number.isSafeInteger(line.product_id) || line.product_id < 1
-				|| !Number.isSafeInteger(line.quantity) || line.quantity < 1) {
-				showMessage('Le panier enregistré contient des données invalides. Ajoutez un article pour le remplacer.', 'error');
-				return [];
-			}
-			var mergedQuantity = (merged[line.product_id] || 0) + line.quantity;
-			if (!Number.isSafeInteger(mergedQuantity)) {
-				showMessage('La quantité enregistrée est trop élevée. Ajoutez un article pour remplacer le panier.', 'error');
-				return [];
-			}
-			merged[line.product_id] = mergedQuantity;
-		}
-
-		return Object.keys(merged).map(function (id) {
-			return { product_id: Number(id), quantity: merged[id] };
-		});
+		return saved.items;
 	}
 
 	function saveCart(items) {
-		try {
-			window.localStorage.setItem(storageKey, JSON.stringify(items));
-			return true;
-		} catch (error) {
+		if (!window.AkanjoCartStorage.save(items)) {
 			showMessage('Le panier est affiché, mais le navigateur n’a pas pu le conserver après fermeture.', 'error');
 			return false;
 		}
+		return true;
 	}
 
 	function setBusy(busy) {

@@ -95,6 +95,7 @@ $app->register('db', PDO::class, [$dsn], function (PDO $pdo): void {
 	$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 	$pdo->exec('PRAGMA foreign_keys = ON');
 });
+\App\Helpers\DatabaseMigrations::apply(Flight::db());
 
 /**********************************************
  *         Third-Party Integrations           *

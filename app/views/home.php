@@ -21,6 +21,7 @@
 				<div class="home-actions">
 					<a class="button-link secondary" href="/profile">Mon profil</a>
 					<a class="button-link secondary" href="/cart">Mon panier</a>
+					<a class="button-link secondary" href="/orders">Mes commandes</a>
 				</div>
 				<form method="post" action="/logout">
 					<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">

@@ -14,6 +14,10 @@ La page `/profile`, réservée aux utilisateurs connectés, affiche les informat
 
 La page `/cart` permet d’ajouter, retirer et modifier les quantités de produits (chaque variante de taille/couleur est identifiée par son produit). Le panier est conservé dans le `localStorage` du navigateur; Flight recalcule les prix et vérifie le stock via `POST /api/cart/validate`. Le panier n’est pas une réservation de stock : celui-ci doit être contrôlé à nouveau lors de la commande.
 
+## Commandes
+
+La page `/checkout`, réservée aux utilisateurs connectés, affiche le récapitulatif du panier et les informations du client. Elle permet de saisir ou de réutiliser le téléphone et l’adresse de livraison; le paiement est fixé à la livraison. `POST /api/checkout` valide les données avec CSRF, revérifie les prix et le stock côté serveur, puis enregistre la commande et décrémente le stock dans une transaction. La confirmation est accessible uniquement au compte propriétaire et le panier local est vidé après réussite. La page `/orders` affiche l’historique, les détails et les statuts du compte connecté. Une commande peut être annulée tant qu’elle est en attente; le stock est alors rétabli dans la même transaction. Les changements de schéma SQLite sont appliqués automatiquement au démarrage de l’application.
+
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
 
 This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.

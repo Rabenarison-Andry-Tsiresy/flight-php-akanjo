@@ -62,21 +62,21 @@
 - [x] Conserver le panier après fermeture du navigateur.
 
 ### 3. Gestion des commandes
-- [ ] Créer la page de validation de commande.
-- [ ] Afficher le récapitulatif.
-- [ ] Récupérer les informations du client.
-- [ ] Gérer l'adresse et le téléphone de livraison.
-- [ ] Implémenter le paiement à la livraison.
-- [ ] Enregistrer la commande avec PHP Flight.
-- [ ] Afficher la confirmation de commande.
+- [x] Créer la page de validation de commande.
+- [x] Afficher le récapitulatif.
+- [x] Récupérer les informations du client.
+- [x] Gérer l'adresse et le téléphone de livraison.
+- [x] Implémenter le paiement à la livraison.
+- [x] Enregistrer la commande avec PHP Flight.
+- [x] Afficher la confirmation de commande.
 
 ### 4. Historique des commandes
-- [ ] Créer la page d'historique.
-- [ ] Afficher les commandes du client connecté.
-- [ ] Afficher les détails des commandes.
-- [ ] Afficher les statuts des commandes.
-- [ ] Gérer les commandes annulées.
-- [ ] Tester les fonctionnalités des commandes.
+- [x] Créer la page d'historique.
+- [x] Afficher les commandes du client connecté.
+- [x] Afficher les détails des commandes.
+- [x] Afficher les statuts des commandes.
+- [x] Gérer les commandes annulées.
+- [x] Tester les fonctionnalités des commandes.
 
 ---
 
