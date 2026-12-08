@@ -1,0 +1,62 @@
+<?php
+// [B] Modèle Category (module complet de B)
+namespace App\Models;
+
+use Flight;
+
+class Category
+{
+    public static function all(): array
+    {
+        return Flight::db()->query('SELECT * FROM categories ORDER BY name')->fetchAll();
+    }
+
+    // Avec le nombre de produits actifs (pour l'écran de gestion)
+    public static function allWithCount(): array
+    {
+        return Flight::db()->query(
+            'SELECT c.*, COUNT(p.id) AS product_count
+             FROM categories c
+             LEFT JOIN products p ON p.category_id = c.id AND p.deleted_at IS NULL
+             GROUP BY c.id ORDER BY c.name'
+        )->fetchAll();
+    }
+
+    public static function find(int $id): ?array
+    {
+        $stmt = Flight::db()->prepare('SELECT * FROM categories WHERE id = ?');
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public static function nameExists(string $name, ?int $exceptId = null): bool
+    {
+        $stmt = Flight::db()->prepare('SELECT COUNT(*) FROM categories WHERE name = ? AND id != ?');
+        $stmt->execute([$name, $exceptId ?? 0]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public static function create(string $name): int
+    {
+        $stmt = Flight::db()->prepare('INSERT INTO categories (name) VALUES (?)');
+        $stmt->execute([$name]);
+        return (int) Flight::db()->lastInsertId();
+    }
+
+    public static function update(int $id, string $name): void
+    {
+        $stmt = Flight::db()->prepare('UPDATE categories SET name = ? WHERE id = ?');
+        $stmt->execute([$name, $id]);
+    }
+
+    // Refuse si des produits (même supprimés logiquement) y sont rattachés : renvoie false
+    public static function delete(int $id): bool
+    {
+        $stmt = Flight::db()->prepare('SELECT COUNT(*) FROM products WHERE category_id = ?');
+        $stmt->execute([$id]);
+        if ((int) $stmt->fetchColumn() > 0) return false;
+
+        Flight::db()->prepare('DELETE FROM categories WHERE id = ?')->execute([$id]);
+        return true;
+    }
+}
