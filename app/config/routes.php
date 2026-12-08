@@ -1,6 +1,9 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\AuthController;
+use app\Helpers\Auth;
+use app\Helpers\Flash;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -14,8 +17,17 @@ use flight\net\Router;
 $router->group('', function(Router $router) use ($app) {
 
 	$router->get('/', function() use ($app) {
-		$app->render('welcome', [ 'message' => 'You are gonna do great things!' ]);
+		$app->render('home', [
+			'user' => Auth::user(),
+			'messages' => Flash::all(),
+		]);
 	});
+
+	$router->get('/login', [AuthController::class, 'showLogin']);
+	$router->post('/login', [AuthController::class, 'login']);
+	$router->get('/register', [AuthController::class, 'showRegister']);
+	$router->post('/register', [AuthController::class, 'register']);
+	$router->post('/logout', [AuthController::class, 'logout']);
 
 	$router->get('/hello-world/@name', function($name) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';

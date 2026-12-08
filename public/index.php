@@ -24,5 +24,17 @@
    Cessna 402  (Wings)
    by Dick Williams, rjw1@tyrell.net
 */
+if (PHP_SAPI === 'cli-server') {
+	$requestedPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+	$requestedFile = realpath(__DIR__ . $requestedPath);
+	$publicRoot = realpath(__DIR__);
+	if ($requestedFile !== false
+		&& $publicRoot !== false
+		&& strpos($requestedFile, $publicRoot . DIRECTORY_SEPARATOR) === 0
+		&& is_file($requestedFile)
+	) {
+		return false;
+	}
+}
 $ds = DIRECTORY_SEPARATOR;
 require(__DIR__. $ds . '..' . $ds . 'app' . $ds . 'config' . $ds . 'bootstrap.php');

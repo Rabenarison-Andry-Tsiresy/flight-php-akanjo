@@ -89,6 +89,12 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
 // $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
 // $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+$dsn = 'sqlite:' . $config['database']['file_path'];
+$app->register('db', PDO::class, [$dsn], function (PDO $pdo): void {
+	$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+	$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+	$pdo->exec('PRAGMA foreign_keys = ON');
+});
 
 /**********************************************
  *         Third-Party Integrations           *
