@@ -6,8 +6,8 @@ use app\controllers\CartController;
 use app\controllers\CheckoutController;
 use app\controllers\OrderHistoryController;
 use app\controllers\ProfileController;
-use app\Helpers\Auth;
-use app\Helpers\Flash;
+use app\controllers\ProductController;
+use app\controllers\StoreController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -21,10 +21,7 @@ use flight\net\Router;
 $router->group('', function(Router $router) use ($app) {
 
 	$router->get('/', function() use ($app) {
-		$app->render('home', [
-			'user' => Auth::user(),
-			'messages' => Flash::all(),
-		]);
+		(new StoreController($app))->home();
 	});
 
 	$router->get('/login', [AuthController::class, 'showLogin']);
@@ -41,6 +38,10 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/orders/@id:[0-9]+/confirmation', [CheckoutController::class, 'confirmation']);
 	$router->get('/orders', [OrderHistoryController::class, 'show']);
 	$router->post('/api/orders/@id:[0-9]+/cancel', [OrderHistoryController::class, 'cancel']);
+	$router->get('/catalogue', [StoreController::class, 'catalog']);
+	$router->get('/api/catalogue', [StoreController::class, 'catalogData']);
+	$router->get('/produits/@id:[0-9]+', [ProductController::class, 'show']);
+	$router->post('/panier/ajouter/@id:[0-9]+', [ProductController::class, 'addToCart']);
 
 	$router->get('/hello-world/@name', function($name) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';

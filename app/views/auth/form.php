@@ -18,6 +18,10 @@ $title = $isRegister ? 'Créer un compte' : 'Connexion';
 			<h1 id="form-title"><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
 			<p class="intro"><?= $isRegister ? 'Inscrivez-vous pour accéder à votre espace.' : 'Connectez-vous à votre espace boutique.' ?></p>
 
+			<?php foreach ($messages as $message): ?>
+				<p class="message <?= htmlspecialchars($message['type'], ENT_QUOTES, 'UTF-8') ?>" role="status"><?= htmlspecialchars($message['message'], ENT_QUOTES, 'UTF-8') ?></p>
+			<?php endforeach; ?>
+
 			<?php if ($error !== null): ?>
 				<p class="message error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
 			<?php endif; ?>

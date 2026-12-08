@@ -2,6 +2,7 @@
 // [A] Modèle Order : création transactionnelle (lignes + total + stock)
 namespace App\Models;
 
+use app\models\Customer;
 use Flight;
 
 class Order

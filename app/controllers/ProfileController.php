@@ -2,9 +2,9 @@
 
 namespace app\controllers;
 
-use App\Helpers\Auth;
-use App\Helpers\Flash;
-use App\Models\User;
+use app\Helpers\Auth;
+use app\Helpers\Flash;
+use app\models\User;
 use flight\Engine;
 
 class ProfileController

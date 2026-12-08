@@ -2,12 +2,12 @@
 
 namespace app\controllers;
 
-use App\Helpers\Auth;
-use App\Helpers\Flash;
-use App\Models\Customer;
-use App\Models\Order;
-use App\Models\OrderLine;
-use App\Models\User;
+use app\Helpers\Auth;
+use app\Helpers\Flash;
+use app\models\Customer;
+use app\models\Order;
+use app\models\OrderLine;
+use app\models\User;
 use flight\Engine;
 use DomainException;
 

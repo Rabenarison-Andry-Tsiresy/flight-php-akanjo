@@ -2,8 +2,8 @@
 
 namespace app\controllers;
 
-use App\Helpers\Auth;
-use App\Models\Order;
+use app\Helpers\Auth;
+use app\models\Order;
 use DomainException;
 use flight\Engine;
 

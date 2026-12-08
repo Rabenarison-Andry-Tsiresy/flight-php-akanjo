@@ -2,7 +2,8 @@
 
 namespace app\controllers;
 
-use App\Models\Product;
+use app\Helpers\Auth;
+use app\models\Product;
 use flight\Engine;
 
 class CartController
@@ -16,12 +17,27 @@ class CartController
 
 	public function show(): void
 	{
+		Auth::requireLogin();
+
+		$sessionCart = $_SESSION['cart'] ?? [];
+		if (!is_array($sessionCart)) {
+			throw new \UnexpectedValueException('Invalid cart data in session.');
+		}
+		$sessionItems = [];
+		foreach ($sessionCart as $productId => $quantity) {
+			if (!is_int($productId) || $productId < 1 || !is_int($quantity) || $quantity < 1) {
+				throw new \UnexpectedValueException('Invalid product quantity in session cart.');
+			}
+			$sessionItems[] = ['product_id' => $productId, 'quantity' => $quantity];
+		}
+
 		if (empty($_SESSION['csrf_token'])) {
 			$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 		}
 
 		$this->app->render('cart', [
 			'products' => Product::available(),
+			'sessionItems' => $sessionItems,
 			'csrfToken' => $_SESSION['csrf_token'],
 			'cspNonce' => $this->app->get('csp_nonce'),
 		]);
@@ -29,6 +45,11 @@ class CartController
 
 	public function validate(): void
 	{
+		if (Auth::user() === null) {
+			$this->jsonResponse(['success' => false, 'message' => 'Veuillez vous connecter.'], 401);
+			return;
+		}
+
 		$submittedToken = (string) ($_POST['csrf_token'] ?? '');
 		$sessionToken = (string) ($_SESSION['csrf_token'] ?? '');
 		if ($sessionToken === '' || !hash_equals($sessionToken, $submittedToken)) {
@@ -102,6 +123,7 @@ class CartController
 			];
 		}
 
+		unset($_SESSION['cart']);
 		$this->jsonResponse([
 			'success' => true,
 			'items' => $items,

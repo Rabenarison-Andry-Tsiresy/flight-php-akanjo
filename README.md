@@ -6,13 +6,17 @@ Initialisez la base SQLite avec `php database/init.php`, puis démarrez l'applic
 
 Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par inscription reçoivent le rôle `utilisateur`; les rôles `gestionnaire` et `administrateur` ne sont pas attribuables depuis le formulaire public.
 
+L'accueil (`/`) présente les catégories et les articles en stock. Le catalogue (`/catalogue`) propose une recherche XHR, des filtres par catégorie, taille, couleur et prix, ainsi que le tri et la pagination.
+
+Le catalogue reste public. Les fiches produit (`/produits/{id}`) et l'ajout au panier depuis une fiche sont réservés aux utilisateurs connectés; les visiteurs sont redirigés vers la connexion. Les articles en rupture restent consultables une fois connecté, tandis que les articles supprimés ou inexistants affichent une page 404.
+
 ## Profil client
 
 La page `/profile`, réservée aux utilisateurs connectés, affiche les informations du compte et permet de modifier le nom. La mise à jour utilise une requête XHR vers `POST /api/profile`, avec validation serveur et protection CSRF. L’adresse e-mail et le rôle restent en lecture seule : l’application ne dispose pas encore d’un mécanisme de vérification d’adresse.
 
 ## Panier
 
-La page `/cart` permet d’ajouter, retirer et modifier les quantités de produits (chaque variante de taille/couleur est identifiée par son produit). Le panier est conservé dans le `localStorage` du navigateur; Flight recalcule les prix et vérifie le stock via `POST /api/cart/validate`. Le panier n’est pas une réservation de stock : celui-ci doit être contrôlé à nouveau lors de la commande.
+La page `/cart` permet d’ajouter, retirer et modifier les quantités de produits (chaque variante de taille/couleur est identifiée par son produit). À l’ouverture du panier, les ajouts faits depuis une fiche sont fusionnés avec le `localStorage` et retirés de la session après validation serveur réussie. Flight recalcule les prix et vérifie le stock via `POST /api/cart/validate`. Le panier n’est pas une réservation de stock : celui-ci doit être contrôlé à nouveau lors de la commande. L’accès au panier et à sa validation est réservé aux utilisateurs connectés.
 
 ## Commandes
 

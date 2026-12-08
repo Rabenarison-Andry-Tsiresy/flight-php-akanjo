@@ -34,6 +34,21 @@
 
 	function loadCart() {
 		var saved = window.AkanjoCartStorage.read();
+		var sessionItems;
+		try {
+			sessionItems = JSON.parse(form.dataset.sessionItems || '[]');
+		} catch (error) {
+			showMessage('Les articles en attente dans votre session sont illisibles.', 'error');
+			return saved.items;
+		}
+		if (!Array.isArray(sessionItems) || sessionItems.some(function (item) {
+			return !item || !Number.isSafeInteger(item.product_id) || item.product_id < 1
+				|| !Number.isSafeInteger(item.quantity) || item.quantity < 1;
+		})) {
+			showMessage('Les articles en attente dans votre session sont invalides.', 'error');
+			return saved.items;
+		}
+
 		if (saved.error === 'storage') {
 			showMessage('Le stockage local est inaccessible; votre panier ne pourra pas être conservé après fermeture.', 'error');
 		} else if (saved.error === 'corrupt') {
@@ -41,7 +56,24 @@
 		} else if (saved.error === 'invalid') {
 			showMessage('Le panier enregistré est invalide. Ajoutez un article pour le remplacer.', 'error');
 		}
-		return saved.items;
+
+		var merged = Object.create(null);
+		var hasOverflow = false;
+		saved.items.concat(sessionItems).forEach(function (item) {
+			var quantity = (merged[item.product_id] || 0) + item.quantity;
+			if (!Number.isSafeInteger(quantity)) {
+				hasOverflow = true;
+				return;
+			}
+			merged[item.product_id] = quantity;
+		});
+		if (hasOverflow) {
+			showMessage('La quantité cumulée de certains articles est trop élevée.', 'error');
+			return saved.items;
+		}
+		return Object.keys(merged).map(function (productId) {
+			return { product_id: Number(productId), quantity: merged[productId] };
+		});
 	}
 
 	function saveCart(items) {
@@ -208,11 +240,7 @@
 			return item.product_id !== productId;
 		});
 		if (nextItems.length === 0) {
-			currentItems = [];
-			if (saveCart(currentItems)) {
-				renderCart([], 0);
-				showMessage('Le produit a été retiré du panier.', 'success');
-			}
+			validateCart([], 'Le produit a été retiré du panier.');
 			return;
 		}
 		validateCart(nextItems, 'Le produit a été retiré du panier.');

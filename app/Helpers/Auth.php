@@ -2,6 +2,7 @@
 // [A] Vérification de connexion et de rôle (à utiliser dans chaque controller)
 namespace App\Helpers;
 
+use app\Helpers\Flash;
 use Flight;
 
 class Auth

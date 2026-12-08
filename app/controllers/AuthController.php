@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\User;
 use app\Helpers\Auth;
+use app\Helpers\Csrf;
 use app\Helpers\Flash;
 use flight\Engine;
 use PDOException;
@@ -120,9 +121,7 @@ class AuthController
 
 	private function verifyCsrf(string $mode): void
 	{
-		$submittedToken = (string) ($_POST['csrf_token'] ?? '');
-		$sessionToken = (string) ($_SESSION['csrf_token'] ?? '');
-		if ($sessionToken === '' || !hash_equals($sessionToken, $submittedToken)) {
+		if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
 			$this->app->response()->status(403);
 			$this->renderForm($mode, 'Votre session a expiré. Veuillez réessayer.');
 			exit;
@@ -131,15 +130,12 @@ class AuthController
 
 	private function renderForm(string $mode, ?string $error = null, array $values = []): void
 	{
-		if (empty($_SESSION['csrf_token'])) {
-			$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-		}
-
 		$this->app->render('auth/form', [
 			'mode' => $mode,
 			'error' => $error,
 			'values' => $values,
-			'csrfToken' => $_SESSION['csrf_token'],
+			'csrfToken' => Csrf::token(),
+			'messages' => Flash::all(),
 		]);
 	}
 }

@@ -16,7 +16,7 @@
 			<h1 id="cart-title">Mon panier <span class="cart-count" id="cart-count">0</span></h1>
 			<p class="intro">Les produits, tailles et couleurs sont vérifiés avec le stock actuel.</p>
 
-			<form id="add-product-form" action="/api/cart/validate" method="post">
+			<form id="add-product-form" action="/api/cart/validate" method="post" data-session-items="<?= htmlspecialchars(json_encode($sessionItems, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>">
 				<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
 				<label for="cart-product">Produit, taille et couleur</label>

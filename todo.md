@@ -1,6 +1,7 @@
 # TODO — FASHION STORE
-**Backend :** PHP Flight  
-**Base de données :** SQLite  
+
+**Backend :** PHP Flight
+**Base de données :** SQLite
 **Frontend :** HTML, CSS, JavaScript natif (XHR)
 
 ---
@@ -8,38 +9,42 @@
 ## PERSONNE 1 — AUTHENTIFICATION ET BOUTIQUE
 
 ### 1. Authentification
-- [x] Créer la page de connexion.
-- [x] Créer la page d'inscription.
-- [ ] Valider les formulaires.
-- [ ] Implémenter l'inscription avec PHP Flight.
-- [ ] Implémenter la connexion avec PHP Flight.
-- [ ] Gérer les sessions.
-- [ ] Implémenter la déconnexion.
-- [ ] Protéger les pages privées.
-- [ ] Gérer les erreurs d'authentification.
+
+- [X]  Créer la page de connexion.
+- [X]  Créer la page d'inscription.
+- [X]  Valider les formulaires.
+- [X]  Implémenter l'inscription avec PHP Flight.
+- [X]  Implémenter la connexion avec PHP Flight.
+- [X]  Gérer les sessions.
+- [X]  Implémenter la déconnexion.
+- [X]  Protéger les pages privées.
+- [X]  Gérer les erreurs d'authentification.
 
 ### 2. Accueil et catalogue
-- [ ] Créer la page d'accueil.
-- [ ] Afficher les catégories.
-- [ ] Afficher les produits disponibles.
-- [ ] Créer la page catalogue.
-- [ ] Implémenter la recherche avec XHR.
-- [ ] Implémenter les filtres.
-- [ ] Implémenter le tri et la pagination.
-- [ ] Gérer les résultats vides.
+
+- [x]  Créer la page d'accueil.
+- [x]  Afficher les catégories.
+- [x]  Afficher les produits disponibles.
+- [x]  Créer la page catalogue.
+- [x]  Implémenter la recherche avec XHR.
+- [x]  Implémenter les filtres.
+- [x]  Implémenter le tri et la pagination.
+- [x]  Gérer les résultats vides.
 
 ### 3. Détails des produits
-- [ ] Créer la page de détail d'un produit.
-- [ ] Afficher les informations du produit.
-- [ ] Afficher le prix, la taille, la couleur et le stock.
-- [ ] Gérer les produits indisponibles.
-- [ ] Ajouter le bouton d'ajout au panier.
+
+- [x]  Créer la page de détail d'un produit.
+- [x]  Afficher les informations du produit.
+- [x]  Afficher le prix, la taille, la couleur et le stock.
+- [x]  Gérer les produits indisponibles.
+- [x]  Ajouter le bouton d'ajout au panier.
 
 ### 4. Interface boutique
-- [ ] Créer la navigation principale.
-- [ ] Créer les composants réutilisables.
-- [ ] Gérer les chargements et les erreurs.
-- [ ] Tester les fonctionnalités de la boutique.
+
+- [ ]  Créer la navigation principale.
+- [ ]  Créer les composants réutilisables.
+- [ ]  Gérer les chargements et les erreurs.
+- [ ]  Tester les fonctionnalités de la boutique.
 
 ---
 
@@ -83,22 +88,24 @@
 ## TÂCHES COMMUNES — PERSONNE 1 + PERSONNE 2
 
 ### Intégration et sécurité
-- [ ] Vérifier les routes et les réponses JSON.
-- [ ] Vérifier les échanges XHR.
-- [ ] Vérifier les autorisations côté serveur.
-- [ ] Sécuriser les sessions.
-- [ ] Vérifier les prix et les stocks côté serveur.
-- [ ] Utiliser des transactions SQL pour les commandes.
-- [ ] Vérifier la cohérence des données.
+
+- [ ]  Vérifier les routes et les réponses JSON.
+- [ ]  Vérifier les échanges XHR.
+- [ ]  Vérifier les autorisations côté serveur.
+- [ ]  Sécuriser les sessions.
+- [ ]  Vérifier les prix et les stocks côté serveur.
+- [ ]  Utiliser des transactions SQL pour les commandes.
+- [ ]  Vérifier la cohérence des données.
 
 ### Tests et finalisation
-- [ ] Tester l'application complète.
-- [ ] Uniformiser le design.
-- [ ] Corriger les bugs.
-- [ ] Vérifier les différents navigateurs et tailles d'écran.
-- [ ] Rédiger le README.
-- [ ] Préparer les données de démonstration.
-- [ ] Préparer la présentation finale.
+
+- [ ]  Tester l'application complète.
+- [ ]  Uniformiser le design.
+- [ ]  Corriger les bugs.
+- [ ]  Vérifier les différents navigateurs et tailles d'écran.
+- [ ]  Rédiger le README.
+- [ ]  Préparer les données de démonstration.
+- [ ]  Préparer la présentation finale.
 
 ---
 

@@ -22,6 +22,16 @@ class Category
         )->fetchAll();
     }
 
+    public static function allWithAvailableCount(): array
+    {
+        return Flight::db()->query(
+            'SELECT c.id, c.name, COUNT(p.id) AS available_count
+             FROM categories c
+             LEFT JOIN products p ON p.category_id = c.id AND p.deleted_at IS NULL AND p.stock > 0
+             GROUP BY c.id ORDER BY c.name'
+        )->fetchAll();
+    }
+
     public static function find(int $id): ?array
     {
         $stmt = Flight::db()->prepare('SELECT * FROM categories WHERE id = ?');
