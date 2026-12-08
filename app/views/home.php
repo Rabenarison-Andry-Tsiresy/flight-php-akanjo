@@ -18,6 +18,9 @@
 				<p class="eyebrow">Espace boutique</p>
 				<h1>Bonjour, <?= htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8') ?></h1>
 				<p class="intro">Vous êtes connecté avec le rôle <strong><?= htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8') ?></strong>.</p>
+				<div class="home-actions">
+					<a class="button-link secondary" href="/profile">Mon profil</a>
+				</div>
 				<form method="post" action="/logout">
 					<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 					<button type="submit">Se déconnecter</button>

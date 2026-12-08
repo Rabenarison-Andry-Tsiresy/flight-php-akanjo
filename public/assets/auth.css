@@ -195,6 +195,55 @@ button:hover,
 		margin-top: 24px;
 }
 
+.profile-card {
+		width: min(100%, 560px);
+}
+
+.profile-details {
+		display: grid;
+		gap: 16px;
+		margin: 0 0 28px;
+		padding: 18px;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: #fbfcf8;
+}
+
+.profile-details p {
+		margin: 5px 0 0;
+		font-size: 14px;
+		overflow-wrap: anywhere;
+}
+
+.profile-details small {
+		display: block;
+		margin-top: 5px;
+		color: var(--muted);
+		font-size: 12px;
+		line-height: 1.5;
+}
+
+.profile-label {
+		color: var(--muted);
+		font-size: 12px;
+		font-weight: 700;
+}
+
+.field-error {
+		margin: -13px 0 18px;
+		color: #9d3829;
+		font-size: 12px;
+}
+
+.field-error:empty {
+		display: none;
+}
+
+.profile-card button:disabled {
+		cursor: wait;
+		opacity: .7;
+}
+
 .home-actions {
 		display: grid;
 		gap: 12px;

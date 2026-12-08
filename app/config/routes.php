@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
+use app\controllers\ProfileController;
 use app\Helpers\Auth;
 use app\Helpers\Flash;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -28,6 +29,8 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/register', [AuthController::class, 'showRegister']);
 	$router->post('/register', [AuthController::class, 'register']);
 	$router->post('/logout', [AuthController::class, 'logout']);
+	$router->get('/profile', [ProfileController::class, 'show']);
+	$router->post('/api/profile', [ProfileController::class, 'update']);
 
 	$router->get('/hello-world/@name', function($name) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';

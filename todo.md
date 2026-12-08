@@ -46,11 +46,11 @@
 ## PERSONNE 2 — CLIENTS, PANIER ET COMMANDES
 
 ### 1. Gestion du profil client
-- [ ] Créer la page de profil.
-- [ ] Afficher les informations du client.
-- [ ] Modifier les informations personnelles.
-- [ ] Connecter les modifications à PHP Flight avec XHR.
-- [ ] Gérer les erreurs de validation.
+- [x] Créer la page de profil.
+- [x] Afficher les informations du client.
+- [x] Modifier les informations personnelles.
+- [x] Connecter les modifications à PHP Flight avec XHR.
+- [x] Gérer les erreurs de validation.
 
 ### 2. Gestion du panier
 - [ ] Créer la page du panier.
