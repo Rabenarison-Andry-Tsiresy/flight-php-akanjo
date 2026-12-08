@@ -1,5 +1,11 @@
 # Flight PHP Skeleton App
 
+## Authentification et rôles
+
+Initialisez la base SQLite avec `php database/init.php`, puis démarrez l'application avec `composer start`. Cette initialisation recrée `database/app.sqlite` et réinsère les comptes de démonstration définis dans `database/init.php`.
+
+Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par inscription reçoivent le rôle `utilisateur`; les rôles `gestionnaire` et `administrateur` ne sont pas attribuables depuis le formulaire public.
+
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
 
 This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.

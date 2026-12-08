@@ -7,6 +7,14 @@
  */
 $ds = DIRECTORY_SEPARATOR;
 require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php');
+if (session_status() !== PHP_SESSION_ACTIVE) {
+	session_set_cookie_params([
+		'httponly' => true,
+		'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+		'samesite' => 'Lax',
+	]);
+	session_start();
+}
 if(file_exists(__DIR__. $ds . 'config.php') === false) {
 	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
 }
