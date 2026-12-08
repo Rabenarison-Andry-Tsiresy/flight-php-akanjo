@@ -49,6 +49,55 @@
 			<h2>Le plaisir de trouver la bonne pièce.</h2>
 			<p>Des essentiels faciles à porter, des couleurs qui vous ressemblent et une sélection qui évolue au fil des saisons.</p>
 		</section>
+
+		<section class="store-section" aria-labelledby="categories-title">
+			<div class="section-heading">
+				<div>
+					<p class="eyebrow">Pour chaque envie</p>
+					<h2 id="categories-title">Nos catégories</h2>
+				</div>
+			</div>
+			<div class="category-grid">
+				<?php foreach ($categories as $index => $category): ?>
+					<article class="category-card">
+						<span class="category-number"><?= str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) ?></span>
+						<h3><?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+						<p><?= (int) $category['available_count'] ?> article(s) disponible(s)</p>
+					</article>
+				<?php endforeach; ?>
+			</div>
+		</section>
+
+		<section class="store-section products-section" aria-labelledby="products-title">
+			<div class="section-heading">
+				<div>
+					<p class="eyebrow">En stock maintenant</p>
+					<h2 id="products-title">Nos pièces disponibles</h2>
+				</div>
+				<a class="text-link" href="/catalogue">Voir le catalogue <span aria-hidden="true">→</span></a>
+			</div>
+			<?php if ($products): ?>
+				<div class="product-grid">
+					<?php foreach ($products as $product): ?>
+						<?php $attributes = array_filter([$product['size'] ?? null, $product['color'] ?? null], static fn ($value) => $value !== null && $value !== ''); ?>
+						<article class="product-card">
+							<div class="product-art" aria-hidden="true"></div>
+							<div class="product-card-body">
+								<p class="product-category"><?= htmlspecialchars($product['category_name'], ENT_QUOTES, 'UTF-8') ?></p>
+								<h3><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+								<p class="product-meta"><?= htmlspecialchars(implode(' · ', $attributes), ENT_QUOTES, 'UTF-8') ?></p>
+								<div class="product-card-footer">
+									<strong><?= number_format((int) $product['price'], 0, ',', ' ') ?> Ar</strong>
+									<span><?= (int) $product['stock'] ?> en stock</span>
+								</div>
+							</div>
+						</article>
+					<?php endforeach; ?>
+				</div>
+			<?php else: ?>
+				<p class="empty-note">Aucun article n'est disponible pour le moment.</p>
+			<?php endif; ?>
+		</section>
 	</main>
 
 	<footer class="site-footer"><span>AKANJO</span><span>La boutique qui vous ressemble.</span></footer>

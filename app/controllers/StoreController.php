@@ -4,6 +4,8 @@ namespace app\controllers;
 
 use app\Helpers\Auth;
 use app\Helpers\Flash;
+use app\models\Category;
+use app\models\Product;
 use flight\Engine;
 
 class StoreController
@@ -21,6 +23,8 @@ class StoreController
 			'user' => Auth::user(),
 			'csrfToken' => $_SESSION['csrf_token'] ?? '',
 			'messages' => Flash::all(),
+			'categories' => Category::allWithAvailableCount(),
+			'products' => Product::available(),
 		]);
 	}
 }

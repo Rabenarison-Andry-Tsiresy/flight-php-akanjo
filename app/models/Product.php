@@ -46,7 +46,13 @@ class Product
     // Produits en stock, pour le formulaire de commande
     public static function available(): array
     {
-        return Flight::db()->query('SELECT id, name, size, color, price, stock FROM products WHERE deleted_at IS NULL AND stock > 0 ORDER BY name')->fetchAll();
+        return Flight::db()->query(
+            'SELECT p.id, p.name, p.description, p.size, p.color, p.price, p.stock, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE p.deleted_at IS NULL AND p.stock > 0
+             ORDER BY p.created_at DESC, p.id DESC'
+        )->fetchAll();
     }
 
     public static function find(int $id): ?array

@@ -23,8 +23,8 @@
 ### 2. Accueil et catalogue
 
 - [x]  Créer la page d'accueil.
-- [ ]  Afficher les catégories.
-- [ ]  Afficher les produits disponibles.
+- [x]  Afficher les catégories.
+- [x]  Afficher les produits disponibles.
 - [ ]  Créer la page catalogue.
 - [ ]  Implémenter la recherche avec XHR.
 - [ ]  Implémenter les filtres.
