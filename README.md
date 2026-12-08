@@ -4,7 +4,15 @@
 
 Initialisez la base SQLite avec `php database/init.php`, puis démarrez l'application avec `composer start`. Cette initialisation recrée `database/app.sqlite` et réinsère les comptes de démonstration définis dans `database/init.php`.
 
-Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par inscription reçoivent le rôle `utilisateur`; les rôles `gestionnaire` et `administrateur` ne sont pas attribuables depuis le formulaire public.
+Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par inscription reçoivent le rôle `utilisateur`; les rôles `vendeur` et `administrateur` ne sont pas attribuables depuis le formulaire public. Les comptes de test sont affichés sur la page de connexion en développement/test et peuvent être recréés avec `php database/init.php`.
+
+| Rôle | E-mail | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@boutique.test` | `Admin123!` |
+| Vendeur | `gestion@boutique.test` | `Gest123!` |
+| Utilisateur | `employe@boutique.test` | `Emp123!` |
+
+Le compte vendeur peut ajouter et modifier les vêtements depuis `/gestion`. L’administrateur peut aussi supprimer des vêtements, attribuer les rôles et supprimer des comptes. La suppression des comptes est logique afin de conserver les commandes existantes; le dernier administrateur et le compte actuellement connecté sont protégés. En production, définir `APP_ENV=production` masque les identifiants de test.
 
 L'accueil (`/`) présente les catégories et les articles en stock. Le catalogue (`/catalogue`) propose une recherche XHR, des filtres par catégorie, taille, couleur et prix, ainsi que le tri et la pagination.
 

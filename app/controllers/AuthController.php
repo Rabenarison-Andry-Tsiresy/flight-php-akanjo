@@ -130,12 +130,18 @@ class AuthController
 
 	private function renderForm(string $mode, ?string $error = null, array $values = []): void
 	{
+		$environment = strtolower((string) (getenv('APP_ENV') ?: 'development'));
+		$showTestAccounts = $mode === 'login' && in_array($environment, ['development', 'test'], true);
 		$this->app->render('auth/form', [
 			'mode' => $mode,
 			'error' => $error,
 			'values' => $values,
 			'csrfToken' => Csrf::token(),
 			'messages' => Flash::all(),
+			'showTestAccounts' => $showTestAccounts,
+			'testAccounts' => $showTestAccounts
+				? require dirname(__DIR__, 2) . '/database/demo_accounts.php'
+				: [],
 		]);
 	}
 }

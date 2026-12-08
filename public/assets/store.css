@@ -776,6 +776,157 @@ h1 em {
 	color: #9d3829;
 }
 
+.management-page {
+	width: min(1120px, calc(100% - 40px));
+	margin: 58px auto;
+}
+
+.management-heading {
+	margin-bottom: 32px;
+}
+
+.management-heading h1 {
+	margin: 0;
+	font-family: Georgia, 'Times New Roman', serif;
+	font-size: clamp(32px, 5vw, 48px);
+	font-weight: 500;
+}
+
+.management-heading > p:last-child {
+	color: var(--muted);
+}
+
+.management-section {
+	margin: 28px 0;
+	padding: 24px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: var(--paper);
+}
+
+.management-section h2 {
+	margin: 0 0 20px;
+	font-family: Georgia, 'Times New Roman', serif;
+	font-size: 25px;
+	font-weight: 500;
+}
+
+.management-form {
+	display: grid;
+	gap: 8px;
+}
+
+.management-form label,
+.management-role-form label {
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.management-form input,
+.management-form select,
+.management-form textarea,
+.management-role-form select {
+	min-height: 42px;
+	margin: 0 0 8px;
+	padding: 9px 12px;
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	background: #fff;
+	font: inherit;
+}
+
+.management-form textarea {
+	min-height: 80px;
+}
+
+.management-form button,
+.management-role-form button,
+.management-actions > form > button {
+	min-height: 42px;
+	padding: 0 16px;
+}
+
+.management-fields {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.management-fields > div {
+	display: grid;
+	gap: 8px;
+}
+
+.management-list {
+	display: grid;
+	gap: 16px;
+}
+
+.management-card {
+	padding: 20px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: #fbfcf8;
+}
+
+.management-card-heading {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.management-card-heading h3 {
+	margin: 0;
+	font-size: 18px;
+}
+
+.management-card-heading p,
+.management-note {
+	margin: 6px 0 0;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.management-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 12px;
+	margin-top: 10px;
+}
+
+.management-actions form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 8px;
+}
+
+.management-role-form select {
+	min-width: 150px;
+	margin: 0;
+}
+
+.management-danger {
+	background: #9d3829;
+}
+
+.management-danger:hover {
+	background: #7d2c22;
+}
+
+.management-back {
+	margin-top: 30px;
+}
+
+.management-back a {
+	color: var(--accent-dark);
+	font-weight: 700;
+}
+
 .site-footer {
 	display: flex;
 	justify-content: space-between;
@@ -836,6 +987,14 @@ h1 em {
 
 	.search-field {
 		grid-column: 1 / -1;
+	}
+
+	.management-fields {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.management-card-heading {
+		flex-direction: column;
 	}
 }
 

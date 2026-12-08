@@ -6,8 +6,9 @@ CREATE TABLE users (
     email         TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     role          TEXT NOT NULL DEFAULT 'utilisateur'
-                  CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
-    created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+                  CHECK (role IN ('utilisateur', 'vendeur', 'administrateur')),
+    created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at    TEXT
 );
 
 CREATE TABLE customers (

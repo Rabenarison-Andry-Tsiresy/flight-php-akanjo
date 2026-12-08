@@ -190,6 +190,17 @@ class Product
         return $stmt->fetch() ?: null;
     }
 
+    public static function allForManagement(): array
+    {
+        return Flight::db()->query(
+            'SELECT p.*, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE p.deleted_at IS NULL
+             ORDER BY p.created_at DESC, p.id DESC'
+        )->fetchAll();
+    }
+
     public static function create(array $d): int
     {
         $stmt = Flight::db()->prepare(
@@ -208,9 +219,13 @@ class Product
         $stmt->execute([$d['category_id'], $d['name'], $d['description'] ?: null, $d['size'] ?: null, $d['color'] ?: null, $d['price'], $d['stock'], $id]);
     }
 
-    public static function softDelete(int $id): void
+    public static function softDelete(int $id): bool
     {
-        Flight::db()->prepare("UPDATE products SET deleted_at = datetime('now') WHERE id = ?")->execute([$id]);
+        $stmt = Flight::db()->prepare(
+            "UPDATE products SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL"
+        );
+        $stmt->execute([$id]);
+        return $stmt->rowCount() === 1;
     }
 
     // Produits dont le stock est bas (tableau de bord)

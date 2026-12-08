@@ -43,11 +43,24 @@ $title = $isRegister ? 'Créer un compte' : 'Connexion';
 				<?php if ($isRegister): ?>
 					<label for="password_confirmation">Confirmer le mot de passe</label>
 					<input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required>
-					<p class="role-note">Votre compte sera créé avec le rôle <strong>utilisateur</strong>. Les rôles gestionnaire et administrateur sont attribués séparément.</p>
+					<p class="role-note">Votre compte sera créé avec le rôle <strong>utilisateur</strong>. Les rôles vendeur et administrateur sont attribués séparément.</p>
 				<?php endif; ?>
 
 				<button type="submit"><?= $isRegister ? 'Créer mon compte' : 'Se connecter' ?></button>
 			</form>
+
+			<?php if (!$isRegister && $showTestAccounts): ?>
+				<aside class="test-accounts" aria-label="Comptes de test">
+					<h2>Comptes de test (développement)</h2>
+					<?php foreach ($testAccounts as $account): ?>
+						<p>
+							<strong><?= htmlspecialchars(ucfirst($account['role']), ENT_QUOTES, 'UTF-8') ?></strong><br>
+							E-mail : <code><?= htmlspecialchars($account['email'], ENT_QUOTES, 'UTF-8') ?></code><br>
+							Mot de passe : <code><?= htmlspecialchars($account['password'], ENT_QUOTES, 'UTF-8') ?></code>
+						</p>
+					<?php endforeach; ?>
+				</aside>
+			<?php endif; ?>
 
 			<p class="switch-link">
 				<?= $isRegister ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?' ?>
