@@ -25,6 +25,7 @@ class StoreController
 		$this->app->render('home', [
 			'user' => Auth::user(),
 			'csrfToken' => Csrf::token(),
+			'cspNonce' => $this->app->get('csp_nonce'),
 			'messages' => Flash::all(),
 			'categories' => Category::allWithAvailableCount(),
 			'products' => Product::available(),
@@ -42,6 +43,7 @@ class StoreController
 		$this->app->render('catalog', [
 			'user' => Auth::user(),
 			'csrfToken' => $_SESSION['csrf_token'] ?? '',
+			'cspNonce' => $this->app->get('csp_nonce'),
 			'scriptNonce' => $this->app->get('csp_nonce'),
 			'messages' => Flash::all(),
 			'categories' => Category::allWithAvailableCount(),

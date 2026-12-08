@@ -137,7 +137,9 @@ class AuthController
 			'error' => $error,
 			'values' => $values,
 			'csrfToken' => Csrf::token(),
+			'cspNonce' => $this->app->get('csp_nonce'),
 			'messages' => Flash::all(),
+			'user' => Auth::user(),
 			'showTestAccounts' => $showTestAccounts,
 			'testAccounts' => $showTestAccounts
 				? require dirname(__DIR__, 2) . '/database/demo_accounts.php'

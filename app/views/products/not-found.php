@@ -14,6 +14,6 @@
 		<p>Il n'existe pas ou n'est plus disponible dans la boutique.</p>
 		<a class="button-link" href="/catalogue">Retour au catalogue</a>
 	</main>
-	<footer class="site-footer"><span>AKANJO</span><span>La boutique qui vous ressemble.</span></footer>
+	<?php require __DIR__ . '/../store/footer.php'; ?>
 </body>
 </html>

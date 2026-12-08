@@ -68,6 +68,6 @@
 			</div>
 		</section>
 	</main>
-	<footer class="site-footer"><span>AKANJO</span><span>La boutique qui vous ressemble.</span></footer>
+	<?php require __DIR__ . '/../store/footer.php'; ?>
 </body>
 </html>

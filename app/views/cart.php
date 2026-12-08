@@ -4,13 +4,14 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Mon panier | Akanjo</title>
+	<link rel="stylesheet" href="/assets/store.css">
 	<link rel="stylesheet" href="/assets/auth.css">
 	<script src="/assets/cart-storage.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 	<script src="/assets/cart.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 <body>
+	<?php require __DIR__ . '/store/header.php'; ?>
 	<main class="auth-shell">
-		<a class="brand" href="/" aria-label="Akanjo, accueil"><span class="brand-mark">A</span> AKANJO</a>
 		<section class="auth-card cart-card" aria-labelledby="cart-title">
 			<p class="eyebrow">Votre sélection</p>
 			<h1 id="cart-title">Mon panier <span class="cart-count" id="cart-count">0</span></h1>
@@ -57,7 +58,7 @@
 				<p class="message info" role="status">Aucun produit n’est actuellement disponible.</p>
 			<?php endif; ?>
 		</section>
-		<p class="footer-note">La boutique Akanjo · Madagascar</p>
 	</main>
+	<?php require __DIR__ . '/store/footer.php'; ?>
 </body>
 </html>

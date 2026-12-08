@@ -32,6 +32,7 @@ class ProductController
 			'product' => $product,
 			'user' => Auth::user(),
 			'csrfToken' => Csrf::token(),
+			'cspNonce' => $this->app->get('csp_nonce'),
 			'messages' => Flash::all(),
 		]);
 	}
@@ -113,6 +114,7 @@ class ProductController
 		$this->app->render('products/not-found', [
 			'user' => Auth::user(),
 			'csrfToken' => Csrf::token(),
+			'cspNonce' => $this->app->get('csp_nonce'),
 		]);
 	}
 }

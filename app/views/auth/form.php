@@ -8,11 +8,12 @@ $title = $isRegister ? 'Créer un compte' : 'Connexion';
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> | Akanjo</title>
+	<link rel="stylesheet" href="/assets/store.css">
 	<link rel="stylesheet" href="/assets/auth.css">
 </head>
 <body>
+	<?php require __DIR__ . '/../store/header.php'; ?>
 	<main class="auth-shell">
-		<a class="brand" href="/" aria-label="Akanjo, accueil"><span class="brand-mark">A</span> AKANJO</a>
 		<section class="auth-card" aria-labelledby="form-title">
 			<p class="eyebrow"><?= $isRegister ? 'Bienvenue chez Akanjo' : 'Ravi de vous revoir' ?></p>
 			<h1 id="form-title"><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
@@ -67,7 +68,7 @@ $title = $isRegister ? 'Créer un compte' : 'Connexion';
 				<a href="<?= $isRegister ? '/login' : '/register' ?>"><?= $isRegister ? 'Se connecter' : 'Créer un compte' ?></a>
 			</p>
 		</section>
-		<p class="footer-note">La boutique Akanjo · Madagascar</p>
 	</main>
+	<?php require __DIR__ . '/../store/footer.php'; ?>
 </body>
 </html>

@@ -8,13 +8,14 @@ $address = $customer['address'] ?? '';
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Validation de commande | Akanjo</title>
+	<link rel="stylesheet" href="/assets/store.css">
 	<link rel="stylesheet" href="/assets/auth.css">
 	<script src="/assets/cart-storage.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 	<script src="/assets/checkout.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 <body>
+	<?php require __DIR__ . '/store/header.php'; ?>
 	<main class="auth-shell">
-		<a class="brand" href="/" aria-label="Akanjo, accueil"><span class="brand-mark">A</span> AKANJO</a>
 		<section class="auth-card checkout-card" aria-labelledby="checkout-title">
 			<p class="eyebrow">Dernière étape</p>
 			<h1 id="checkout-title">Valider ma commande</h1>
@@ -60,7 +61,7 @@ $address = $customer['address'] ?? '';
 
 			<p class="switch-link"><a href="/cart">Retour au panier</a></p>
 		</section>
-		<p class="footer-note">La boutique Akanjo · Madagascar</p>
 	</main>
+	<?php require __DIR__ . '/store/footer.php'; ?>
 </body>
 </html>

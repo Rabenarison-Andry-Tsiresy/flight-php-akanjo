@@ -12,8 +12,8 @@
 	<main class="catalog-page">
 		<section class="catalog-heading">
 			<p class="eyebrow">La sélection Akanjo</p>
-			<h1>Le catalogue</h1>
-			<p>Trouvez la pièce qui vous correspond parmi nos articles disponibles.</p>
+			<h1>Les pièces à découvrir.</h1>
+			<p>Parcourez, filtrez et trouvez la prochaine pièce qui vous ressemble.</p>
 		</section>
 
 		<form id="catalog-filters" class="filter-panel">
@@ -103,6 +103,6 @@
 			</nav>
 		</section>
 	</main>
-	<footer class="site-footer"><span>AKANJO</span><span>La boutique qui vous ressemble.</span></footer>
+	<?php require __DIR__ . '/store/footer.php'; ?>
 </body>
 </html>

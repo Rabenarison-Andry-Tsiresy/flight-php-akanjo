@@ -19,11 +19,13 @@ class OrderHistoryController
 	public function show(): void
 	{
 		Auth::requireLogin();
+		$user = Auth::user();
 		if (empty($_SESSION['csrf_token'])) {
 			$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 		}
 
 		$this->app->render('order-history', [
+			'user' => $user,
 			'orders' => Order::historyForUser((int) Auth::user()['id']),
 			'statusLabels' => Order::STATUS_LABELS,
 			'csrfToken' => $_SESSION['csrf_token'],
