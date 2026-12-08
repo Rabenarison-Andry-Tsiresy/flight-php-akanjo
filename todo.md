@@ -22,7 +22,7 @@
 
 ### 2. Accueil et catalogue
 
-- [ ]  Créer la page d'accueil.
+- [x]  Créer la page d'accueil.
 - [ ]  Afficher les catégories.
 - [ ]  Afficher les produits disponibles.
 - [ ]  Créer la page catalogue.

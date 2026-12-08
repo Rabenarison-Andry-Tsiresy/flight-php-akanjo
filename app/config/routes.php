@@ -2,8 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
-use app\Helpers\Auth;
-use app\Helpers\Flash;
+use app\controllers\StoreController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -17,10 +16,7 @@ use flight\net\Router;
 $router->group('', function(Router $router) use ($app) {
 
 	$router->get('/', function() use ($app) {
-		$app->render('home', [
-			'user' => Auth::user(),
-			'messages' => Flash::all(),
-		]);
+		(new StoreController($app))->home();
 	});
 
 	$router->get('/login', [AuthController::class, 'showLogin']);
