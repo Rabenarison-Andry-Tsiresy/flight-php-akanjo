@@ -20,6 +20,7 @@
 				<p class="intro">Vous êtes connecté avec le rôle <strong><?= htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8') ?></strong>.</p>
 				<div class="home-actions">
 					<a class="button-link secondary" href="/profile">Mon profil</a>
+					<a class="button-link secondary" href="/cart">Mon panier</a>
 				</div>
 				<form method="post" action="/logout">
 					<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
@@ -32,6 +33,7 @@
 				<div class="home-actions">
 					<a class="button-link" href="/login">Se connecter</a>
 					<a class="button-link secondary" href="/register">Créer un compte</a>
+					<a class="button-link secondary" href="/cart">Mon panier</a>
 				</div>
 			<?php endif; ?>
 		</section>

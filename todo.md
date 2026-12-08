@@ -53,13 +53,13 @@
 - [x] Gérer les erreurs de validation.
 
 ### 2. Gestion du panier
-- [ ] Créer la page du panier.
-- [ ] Ajouter et supprimer des produits.
-- [ ] Modifier les quantités.
-- [ ] Gérer les tailles et les couleurs.
-- [ ] Calculer les sous-totaux et le total.
-- [ ] Vérifier la disponibilité du stock.
-- [ ] Conserver le panier après fermeture du navigateur.
+- [x] Créer la page du panier.
+- [x] Ajouter et supprimer des produits.
+- [x] Modifier les quantités.
+- [x] Gérer les tailles et les couleurs.
+- [x] Calculer les sous-totaux et le total.
+- [x] Vérifier la disponibilité du stock.
+- [x] Conserver le panier après fermeture du navigateur.
 
 ### 3. Gestion des commandes
 - [ ] Créer la page de validation de commande.
