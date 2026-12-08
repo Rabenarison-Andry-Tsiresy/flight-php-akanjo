@@ -37,6 +37,35 @@ class Customer
         return $stmt->fetch() ?: null;
     }
 
+    public static function findByUserId(int $userId): ?array
+    {
+        $stmt = Flight::db()->prepare(
+            'SELECT * FROM customers WHERE user_id = ? AND deleted_at IS NULL'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public static function saveForUser(int $userId, array $data): int
+    {
+        $customer = self::findByUserId($userId);
+        if ($customer) {
+            $stmt = Flight::db()->prepare(
+                'UPDATE customers
+                 SET name = ?, phone = ?, email = NULL, address = ?
+                 WHERE id = ? AND user_id = ? AND deleted_at IS NULL'
+            );
+            $stmt->execute([$data['name'], $data['phone'], $data['address'], $customer['id'], $userId]);
+            return (int) $customer['id'];
+        }
+
+        $stmt = Flight::db()->prepare(
+            'INSERT INTO customers (user_id, name, phone, email, address) VALUES (?, ?, ?, NULL, ?)'
+        );
+        $stmt->execute([$userId, $data['name'], $data['phone'], $data['address']]);
+        return (int) Flight::db()->lastInsertId();
+    }
+
     public static function emailExists(string $email, ?int $exceptId = null): bool
     {
         $stmt = Flight::db()->prepare('SELECT COUNT(*) FROM customers WHERE email = ? AND id != ?');

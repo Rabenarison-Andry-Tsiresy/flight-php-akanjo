@@ -1,5 +1,35 @@
 # Flight PHP Skeleton App
 
+## Authentification et rôles
+
+Initialisez la base SQLite avec `php database/init.php`, puis démarrez l'application avec `composer start`. Cette initialisation recrée `database/app.sqlite` et réinsère les comptes de démonstration définis dans `database/init.php`.
+
+Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par inscription reçoivent le rôle `utilisateur`; les rôles `vendeur` et `administrateur` ne sont pas attribuables depuis le formulaire public. Les comptes de test sont affichés sur la page de connexion en développement/test et peuvent être recréés avec `php database/init.php`.
+
+| Rôle | E-mail | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@boutique.test` | `Admin123!` |
+| Vendeur | `gestion@boutique.test` | `Gest123!` |
+| Utilisateur | `employe@boutique.test` | `Emp123!` |
+
+Le compte vendeur peut ajouter et modifier les vêtements depuis `/gestion`. L’administrateur peut aussi supprimer des vêtements, attribuer les rôles et supprimer des comptes. La suppression des comptes est logique afin de conserver les commandes existantes; le dernier administrateur et le compte actuellement connecté sont protégés. En production, définir `APP_ENV=production` masque les identifiants de test.
+
+L'accueil (`/`) présente les catégories et les articles en stock. Le catalogue (`/catalogue`) propose une recherche XHR, des filtres par catégorie, taille, couleur et prix, ainsi que le tri et la pagination.
+
+Le catalogue reste public. Les fiches produit (`/produits/{id}`) et l'ajout au panier depuis une fiche sont réservés aux utilisateurs connectés; les visiteurs sont redirigés vers la connexion. Les articles en rupture restent consultables une fois connecté, tandis que les articles supprimés ou inexistants affichent une page 404.
+
+## Profil client
+
+La page `/profile`, réservée aux utilisateurs connectés, affiche les informations du compte et permet de modifier le nom. La mise à jour utilise une requête XHR vers `POST /api/profile`, avec validation serveur et protection CSRF. L’adresse e-mail et le rôle restent en lecture seule : l’application ne dispose pas encore d’un mécanisme de vérification d’adresse.
+
+## Panier
+
+La page `/cart` permet d’ajouter, retirer et modifier les quantités de produits (chaque variante de taille/couleur est identifiée par son produit). À l’ouverture du panier, les ajouts faits depuis une fiche sont fusionnés avec le `localStorage` et retirés de la session après validation serveur réussie. Flight recalcule les prix et vérifie le stock via `POST /api/cart/validate`. Le panier n’est pas une réservation de stock : celui-ci doit être contrôlé à nouveau lors de la commande. L’accès au panier et à sa validation est réservé aux utilisateurs connectés.
+
+## Commandes
+
+La page `/checkout`, réservée aux utilisateurs connectés, affiche le récapitulatif du panier et les informations du client. Elle permet de saisir ou de réutiliser le téléphone et l’adresse de livraison; le paiement est fixé à la livraison. `POST /api/checkout` valide les données avec CSRF, revérifie les prix et le stock côté serveur, puis enregistre la commande et décrémente le stock dans une transaction. La confirmation est accessible uniquement au compte propriétaire et le panier local est vidé après réussite. La page `/orders` affiche l’historique, les détails et les statuts du compte connecté. Une commande peut être annulée tant qu’elle est en attente; le stock est alors rétabli dans la même transaction. Les changements de schéma SQLite sont appliqués automatiquement au démarrage de l’application.
+
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
 
 This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.

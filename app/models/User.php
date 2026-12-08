@@ -6,11 +6,11 @@ use Flight;
 
 class User
 {
-    public const ROLES = ['utilisateur', 'gestionnaire', 'administrateur'];
+    public const ROLES = ['utilisateur', 'vendeur', 'administrateur'];
 
     public static function find(int $id): ?array
     {
-        $stmt = Flight::db()->prepare('SELECT id, name, email, role, created_at FROM users WHERE id = ?');
+        $stmt = Flight::db()->prepare('SELECT id, name, email, role, created_at FROM users WHERE id = ? AND deleted_at IS NULL');
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;
     }
@@ -18,7 +18,7 @@ class User
     // Renvoie aussi password_hash (pour vérifier la connexion avec password_verify)
     public static function findByEmail(string $email): ?array
     {
-        $stmt = Flight::db()->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt = Flight::db()->prepare('SELECT * FROM users WHERE email = ? AND deleted_at IS NULL');
         $stmt->execute([$email]);
         return $stmt->fetch() ?: null;
     }
@@ -40,24 +40,51 @@ class User
 
     public static function updateProfile(int $id, string $name, string $email): void
     {
-        $stmt = Flight::db()->prepare('UPDATE users SET name = ?, email = ? WHERE id = ?');
+        $stmt = Flight::db()->prepare('UPDATE users SET name = ?, email = ? WHERE id = ? AND deleted_at IS NULL');
         $stmt->execute([$name, $email, $id]);
     }
 
     public static function updatePassword(int $id, string $newPassword): void
     {
-        $stmt = Flight::db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+        $stmt = Flight::db()->prepare('UPDATE users SET password_hash = ? WHERE id = ? AND deleted_at IS NULL');
         $stmt->execute([password_hash($newPassword, PASSWORD_DEFAULT), $id]);
     }
 
-    public static function updateRole(int $id, string $role): void
+    public static function updateRole(int $id, string $role): bool
     {
-        $stmt = Flight::db()->prepare('UPDATE users SET role = ? WHERE id = ?');
+        $stmt = Flight::db()->prepare(
+            "UPDATE users SET role = ?
+             WHERE id = ? AND deleted_at IS NULL
+               AND (? = 'administrateur' OR role != 'administrateur'
+                    OR (SELECT COUNT(*) FROM users WHERE role = 'administrateur' AND deleted_at IS NULL) > 1)"
+        );
         $stmt->execute([$role, $id]);
+        return $stmt->rowCount() === 1;
+    }
+
+    public static function activeAdminCount(): int
+    {
+        return (int) Flight::db()->query(
+            "SELECT COUNT(*) FROM users WHERE role = 'administrateur' AND deleted_at IS NULL"
+        )->fetchColumn();
+    }
+
+    public static function softDelete(int $id): bool
+    {
+        $stmt = Flight::db()->prepare(
+            "UPDATE users SET deleted_at = datetime('now')
+             WHERE id = ? AND deleted_at IS NULL
+               AND (role != 'administrateur'
+                    OR (SELECT COUNT(*) FROM users WHERE role = 'administrateur' AND deleted_at IS NULL) > 1)"
+        );
+        $stmt->execute([$id]);
+        return $stmt->rowCount() === 1;
     }
 
     public static function all(): array
     {
-        return Flight::db()->query('SELECT id, name, email, role, created_at FROM users ORDER BY name')->fetchAll();
+        return Flight::db()->query(
+            'SELECT id, name, email, role, created_at FROM users WHERE deleted_at IS NULL ORDER BY name'
+        )->fetchAll();
     }
 }

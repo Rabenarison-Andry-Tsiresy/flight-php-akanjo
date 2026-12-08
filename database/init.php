@@ -10,12 +10,13 @@ $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
 
 // Comptes de démo (hachés ici : jamais de mot de passe en clair dans un .sql)
 $stmt = $pdo->prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)');
-foreach ([
-    ['Admin',        'admin@boutique.test',   'Admin123!', 'administrateur'],
-    ['Gestionnaire', 'gestion@boutique.test', 'Gest123!',  'gestionnaire'],
-    ['Employé',      'employe@boutique.test', 'Emp123!',   'utilisateur'],
-] as [$name, $email, $pwd, $role]) {
-    $stmt->execute([$name, $email, password_hash($pwd, PASSWORD_DEFAULT), $role]);
+foreach (require __DIR__ . '/demo_accounts.php' as $account) {
+    $stmt->execute([
+        $account['name'],
+        $account['email'],
+        password_hash($account['password'], PASSWORD_DEFAULT),
+        $account['role'],
+    ]);
 }
 
 $pdo->exec(file_get_contents(__DIR__ . '/seed.sql'));
