@@ -33,11 +33,11 @@
 
 ### 3. Détails des produits
 
-- [ ]  Créer la page de détail d'un produit.
-- [ ]  Afficher les informations du produit.
-- [ ]  Afficher le prix, la taille, la couleur et le stock.
-- [ ]  Gérer les produits indisponibles.
-- [ ]  Ajouter le bouton d'ajout au panier.
+- [x]  Créer la page de détail d'un produit.
+- [x]  Afficher les informations du produit.
+- [x]  Afficher le prix, la taille, la couleur et le stock.
+- [x]  Gérer les produits indisponibles.
+- [x]  Ajouter le bouton d'ajout au panier.
 
 ### 4. Interface boutique
 

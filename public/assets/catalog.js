@@ -27,7 +27,8 @@
 	}
 
 	function productCard(product) {
-		const card = element('article', 'product-card');
+		const card = element('a', 'product-card');
+		card.href = '/produits/' + encodeURIComponent(product.id);
 		const art = element('div', 'product-art');
 		art.setAttribute('aria-hidden', 'true');
 		card.appendChild(art);

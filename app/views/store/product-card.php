@@ -1,5 +1,5 @@
 <?php $attributes = array_filter([$product['size'] ?? null, $product['color'] ?? null], static fn ($value) => $value !== null && $value !== ''); ?>
-<article class="product-card">
+<a class="product-card" href="/produits/<?= (int) $product['id'] ?>">
 	<div class="product-art" aria-hidden="true"></div>
 	<div class="product-card-body">
 		<p class="product-category"><?= htmlspecialchars($product['category_name'], ENT_QUOTES, 'UTF-8') ?></p>
@@ -13,4 +13,4 @@
 			<span><?= (int) $product['stock'] ?> en stock</span>
 		</div>
 	</div>
-</article>
+</a>
