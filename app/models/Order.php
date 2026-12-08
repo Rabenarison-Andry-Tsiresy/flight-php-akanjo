@@ -2,11 +2,18 @@
 // [A] Modèle Order : création transactionnelle (lignes + total + stock)
 namespace App\Models;
 
+use app\models\Customer;
 use Flight;
 
 class Order
 {
     public const STATUSES = ['en_attente', 'payee', 'livree', 'annulee'];
+    public const STATUS_LABELS = [
+        'en_attente' => 'En attente',
+        'payee' => 'Payée',
+        'livree' => 'Livrée',
+        'annulee' => 'Annulée',
+    ];
 
     public static function paginate(int $page, int $perPage, ?string $status = null, ?int $customerId = null): array
     {
@@ -54,6 +61,59 @@ class Order
         return $stmt->fetch() ?: null;
     }
 
+    public static function findForUser(int $id, int $userId): ?array
+    {
+        $stmt = Flight::db()->prepare(
+            'SELECT o.*, c.name AS customer_name, u.email AS customer_email
+             FROM orders o
+             JOIN customers c ON c.id = o.customer_id
+             JOIN users u ON u.id = o.user_id
+             WHERE o.id = ? AND o.user_id = ?'
+        );
+        $stmt->execute([$id, $userId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public static function historyForUser(int $userId): array
+    {
+        $db = Flight::db();
+        $ordersStatement = $db->prepare(
+            'SELECT o.*, c.name AS customer_name
+             FROM orders o
+             JOIN customers c ON c.id = o.customer_id
+             WHERE o.user_id = ?
+             ORDER BY o.created_at DESC, o.id DESC'
+        );
+        $ordersStatement->execute([$userId]);
+        $orders = $ordersStatement->fetchAll();
+        if ($orders === []) {
+            return [];
+        }
+
+        $linesStatement = $db->prepare(
+            'SELECT ol.order_id, ol.product_id, ol.quantity, ol.unit_price,
+                    p.name AS product_name, p.size, p.color,
+                    (ol.quantity * ol.unit_price) AS subtotal
+             FROM order_lines ol
+             JOIN orders o ON o.id = ol.order_id
+             JOIN products p ON p.id = ol.product_id
+             WHERE o.user_id = ?
+             ORDER BY ol.order_id DESC, ol.id'
+        );
+        $linesStatement->execute([$userId]);
+        $linesByOrder = [];
+        foreach ($linesStatement->fetchAll() as $line) {
+            $linesByOrder[(int) $line['order_id']][] = $line;
+        }
+
+        foreach ($orders as &$order) {
+            $order['lines'] = $linesByOrder[(int) $order['id']] ?? [];
+        }
+        unset($order);
+
+        return $orders;
+    }
+
     // Commandes d'un client (fiche détaillée du client)
     public static function byCustomer(int $customerId): array
     {
@@ -65,38 +125,95 @@ class Order
     /**
      * Crée une commande avec ses lignes dans UNE transaction.
      * $lines = [['product_id' => 1, 'quantity' => 2], ...]
-     * Lance une \RuntimeException (message lisible) si le stock est insuffisant ou si un produit n'existe pas :
-     * le controller attrape l'exception et affiche le message avec Flash::set('error', ...).
+     * Lance une \DomainException si les lignes sont invalides ou si le stock est insuffisant.
      */
     public static function create(int $customerId, int $userId, array $lines): int
     {
+        return self::placeOrder($customerId, $userId, $lines, null);
+    }
+
+    public static function createForUser(int $userId, array $lines, array $customerData): int
+    {
+        return self::placeOrder(null, $userId, $lines, $customerData);
+    }
+
+    private static function placeOrder(?int $customerId, int $userId, array $lines, ?array $customerData): int
+    {
         if (empty($lines)) {
-            throw new \RuntimeException('La commande doit contenir au moins une ligne.');
+            throw new \DomainException('La commande doit contenir au moins une ligne.');
+        }
+
+        $normalizedLines = [];
+        $seenProducts = [];
+        foreach ($lines as $line) {
+            if (!is_array($line)
+                || !isset($line['product_id'], $line['quantity'])
+                || !is_int($line['product_id'])
+                || !is_int($line['quantity'])
+                || $line['product_id'] < 1
+                || $line['quantity'] < 1
+            ) {
+                throw new \DomainException('Les articles ou les quantités de la commande sont invalides.');
+            }
+            if (isset($seenProducts[$line['product_id']])) {
+                throw new \DomainException('Un même produit ne peut apparaître qu’une fois dans la commande.');
+            }
+
+            $seenProducts[$line['product_id']] = true;
+            $normalizedLine = [
+                'product_id' => $line['product_id'],
+                'quantity' => $line['quantity'],
+            ];
+            if (array_key_exists('expected_unit_price', $line)) {
+                if (!is_int($line['expected_unit_price']) || $line['expected_unit_price'] < 0) {
+                    throw new \DomainException('Le prix d’un article est invalide.');
+                }
+                $normalizedLine['expected_unit_price'] = $line['expected_unit_price'];
+            }
+            $normalizedLines[] = $normalizedLine;
         }
 
         $db = Flight::db();
         $db->beginTransaction();
         try {
-            $db->prepare('INSERT INTO orders (customer_id, user_id, status, total) VALUES (?, ?, ?, 0)')
-               ->execute([$customerId, $userId, 'en_attente']);
+            if ($customerData !== null) {
+                $customerId = Customer::saveForUser($userId, $customerData);
+            }
+            if ($customerId === null) {
+                throw new \DomainException('Les informations du client sont introuvables.');
+            }
+
+            $phone = $customerData['phone'] ?? null;
+            $address = $customerData['address'] ?? null;
+            $db->prepare(
+                'INSERT INTO orders
+                 (customer_id, user_id, status, delivery_phone, delivery_address, payment_method, total)
+                 VALUES (?, ?, ?, ?, ?, ?, 0)'
+            )->execute([$customerId, $userId, 'en_attente', $phone, $address, 'a_la_livraison']);
             $orderId = (int) $db->lastInsertId();
 
             $findProduct = $db->prepare('SELECT id, name, price, stock FROM products WHERE id = ? AND deleted_at IS NULL');
             $insertLine  = $db->prepare('INSERT INTO order_lines (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
-            $takeStock   = $db->prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?');
+            $takeStock   = $db->prepare(
+                'UPDATE products SET stock = stock - ?
+                 WHERE id = ? AND stock >= ? AND deleted_at IS NULL'
+            );
 
             $total = 0;
-            foreach ($lines as $line) {
-                $qty = (int) $line['quantity'];
-                if ($qty <= 0) throw new \RuntimeException('Quantité invalide.');
-
-                $findProduct->execute([(int) $line['product_id']]);
+            foreach ($normalizedLines as $line) {
+                $qty = $line['quantity'];
+                $findProduct->execute([$line['product_id']]);
                 $product = $findProduct->fetch();
-                if (!$product) throw new \RuntimeException('Produit introuvable.');
+                if (!$product) throw new \DomainException('Produit introuvable.');
+                if (isset($line['expected_unit_price'])
+                    && $line['expected_unit_price'] !== (int) $product['price']
+                ) {
+                    throw new \DomainException('Le prix d’un produit a changé. Vérifiez le récapitulatif avant de réessayer.');
+                }
 
                 $takeStock->execute([$qty, $product['id'], $qty]);
                 if ($takeStock->rowCount() === 0) {
-                    throw new \RuntimeException("Stock insuffisant pour « {$product['name']} » (disponible : {$product['stock']}).");
+                    throw new \DomainException("Stock insuffisant pour « {$product['name']} » (disponible : {$product['stock']}).");
                 }
 
                 $insertLine->execute([$orderId, $product['id'], $qty, $product['price']]);
@@ -107,7 +224,9 @@ class Order
             $db->commit();
             return $orderId;
         } catch (\Throwable $e) {
-            $db->rollBack();
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
             throw $e;
         }
     }
@@ -123,19 +242,63 @@ class Order
     // Annule une commande et remet les produits en stock (transaction)
     public static function cancel(int $id): void
     {
+        self::cancelOrder($id, null, false);
+    }
+
+    public static function cancelForUser(int $id, int $userId): ?bool
+    {
+        return self::cancelOrder($id, $userId, true);
+    }
+
+    private static function cancelOrder(int $id, ?int $userId, bool $pendingOnly): ?bool
+    {
         $db = Flight::db();
         $db->beginTransaction();
         try {
-            $order = self::find($id);
-            if ($order && $order['status'] !== 'annulee') {
-                $lines = OrderLine::byOrder($id);
-                $restock = $db->prepare('UPDATE products SET stock = stock + ? WHERE id = ?');
-                foreach ($lines as $l) $restock->execute([$l['quantity'], $l['product_id']]);
-                $db->prepare("UPDATE orders SET status = 'annulee' WHERE id = ?")->execute([$id]);
+            $conditions = 'id = ?';
+            $params = [$id];
+            if ($userId !== null) {
+                $conditions .= ' AND user_id = ?';
+                $params[] = $userId;
             }
-            $db->commit();
+
+            $statusCondition = $pendingOnly
+                ? " AND status = 'en_attente'"
+                : " AND status != 'annulee'";
+            $update = $db->prepare("UPDATE orders SET status = 'annulee' WHERE $conditions$statusCondition");
+            $update->execute($params);
+
+            if ($update->rowCount() === 1) {
+                $lines = $db->prepare('SELECT product_id, quantity FROM order_lines WHERE order_id = ?');
+                $lines->execute([$id]);
+                $restock = $db->prepare('UPDATE products SET stock = stock + ? WHERE id = ?');
+                foreach ($lines->fetchAll() as $line) {
+                    $restock->execute([$line['quantity'], $line['product_id']]);
+                }
+                $db->commit();
+                return true;
+            }
+
+            $order = $db->prepare("SELECT status FROM orders WHERE $conditions");
+            $order->execute($params);
+            $current = $order->fetch();
+            if (!$current) {
+                $db->commit();
+                return null;
+            }
+            if ($current['status'] === 'annulee') {
+                $db->commit();
+                return false;
+            }
+            if ($pendingOnly) {
+                throw new \DomainException('Seules les commandes en attente peuvent être annulées.');
+            }
+
+            throw new \DomainException('Cette commande ne peut pas être annulée.');
         } catch (\Throwable $e) {
-            $db->rollBack();
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
             throw $e;
         }
     }

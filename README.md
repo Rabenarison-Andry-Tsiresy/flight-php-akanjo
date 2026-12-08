@@ -8,9 +8,19 @@ Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par 
 
 L'accueil (`/`) présente les catégories et les articles en stock. Le catalogue (`/catalogue`) propose une recherche XHR, des filtres par catégorie, taille, couleur et prix, ainsi que le tri et la pagination.
 
-Le catalogue reste public. Les fiches produit (`/produits/{id}`) et l'ajout au panier sont réservés aux utilisateurs connectés; les visiteurs sont redirigés vers la connexion. Les articles en rupture restent consultables une fois connecté, tandis que les articles supprimés ou inexistants affichent une page 404.
+Le catalogue reste public. Les fiches produit (`/produits/{id}`) et l'ajout au panier depuis une fiche sont réservés aux utilisateurs connectés; les visiteurs sont redirigés vers la connexion. Les articles en rupture restent consultables une fois connecté, tandis que les articles supprimés ou inexistants affichent une page 404.
 
-Depuis une fiche disponible, le formulaire ajoute la quantité demandée au panier de session après vérification du jeton CSRF et du stock courant.
+## Profil client
+
+La page `/profile`, réservée aux utilisateurs connectés, affiche les informations du compte et permet de modifier le nom. La mise à jour utilise une requête XHR vers `POST /api/profile`, avec validation serveur et protection CSRF. L’adresse e-mail et le rôle restent en lecture seule : l’application ne dispose pas encore d’un mécanisme de vérification d’adresse.
+
+## Panier
+
+La page `/cart` permet d’ajouter, retirer et modifier les quantités de produits (chaque variante de taille/couleur est identifiée par son produit). À l’ouverture du panier, les ajouts faits depuis une fiche sont fusionnés avec le `localStorage` et retirés de la session après validation serveur réussie. Flight recalcule les prix et vérifie le stock via `POST /api/cart/validate`. Le panier n’est pas une réservation de stock : celui-ci doit être contrôlé à nouveau lors de la commande. L’accès au panier et à sa validation est réservé aux utilisateurs connectés.
+
+## Commandes
+
+La page `/checkout`, réservée aux utilisateurs connectés, affiche le récapitulatif du panier et les informations du client. Elle permet de saisir ou de réutiliser le téléphone et l’adresse de livraison; le paiement est fixé à la livraison. `POST /api/checkout` valide les données avec CSRF, revérifie les prix et le stock côté serveur, puis enregistre la commande et décrémente le stock dans une transaction. La confirmation est accessible uniquement au compte propriétaire et le panier local est vidé après réussite. La page `/orders` affiche l’historique, les détails et les statuts du compte connecté. Une commande peut être annulée tant qu’elle est en attente; le stock est alors rétabli dans la même transaction. Les changements de schéma SQLite sont appliqués automatiquement au démarrage de l’application.
 
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
 

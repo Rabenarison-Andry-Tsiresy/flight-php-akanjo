@@ -51,41 +51,37 @@
 ## PERSONNE 2 — CLIENTS, PANIER ET COMMANDES
 
 ### 1. Gestion du profil client
-
-- [ ]  Créer la page de profil.
-- [ ]  Afficher les informations du client.
-- [ ]  Modifier les informations personnelles.
-- [ ]  Connecter les modifications à PHP Flight avec XHR.
-- [ ]  Gérer les erreurs de validation.
+- [x] Créer la page de profil.
+- [x] Afficher les informations du client.
+- [x] Modifier les informations personnelles.
+- [x] Connecter les modifications à PHP Flight avec XHR.
+- [x] Gérer les erreurs de validation.
 
 ### 2. Gestion du panier
-
-- [ ]  Créer la page du panier.
-- [ ]  Ajouter et supprimer des produits.
-- [ ]  Modifier les quantités.
-- [ ]  Gérer les tailles et les couleurs.
-- [ ]  Calculer les sous-totaux et le total.
-- [ ]  Vérifier la disponibilité du stock.
-- [ ]  Conserver le panier après fermeture du navigateur.
+- [x] Créer la page du panier.
+- [x] Ajouter et supprimer des produits.
+- [x] Modifier les quantités.
+- [x] Gérer les tailles et les couleurs.
+- [x] Calculer les sous-totaux et le total.
+- [x] Vérifier la disponibilité du stock.
+- [x] Conserver le panier après fermeture du navigateur.
 
 ### 3. Gestion des commandes
-
-- [ ]  Créer la page de validation de commande.
-- [ ]  Afficher le récapitulatif.
-- [ ]  Récupérer les informations du client.
-- [ ]  Gérer l'adresse et le téléphone de livraison.
-- [ ]  Implémenter le paiement à la livraison.
-- [ ]  Enregistrer la commande avec PHP Flight.
-- [ ]  Afficher la confirmation de commande.
+- [x] Créer la page de validation de commande.
+- [x] Afficher le récapitulatif.
+- [x] Récupérer les informations du client.
+- [x] Gérer l'adresse et le téléphone de livraison.
+- [x] Implémenter le paiement à la livraison.
+- [x] Enregistrer la commande avec PHP Flight.
+- [x] Afficher la confirmation de commande.
 
 ### 4. Historique des commandes
-
-- [ ]  Créer la page d'historique.
-- [ ]  Afficher les commandes du client connecté.
-- [ ]  Afficher les détails des commandes.
-- [ ]  Afficher les statuts des commandes.
-- [ ]  Gérer les commandes annulées.
-- [ ]  Tester les fonctionnalités des commandes.
+- [x] Créer la page d'historique.
+- [x] Afficher les commandes du client connecté.
+- [x] Afficher les détails des commandes.
+- [x] Afficher les statuts des commandes.
+- [x] Gérer les commandes annulées.
+- [x] Tester les fonctionnalités des commandes.
 
 ---
 

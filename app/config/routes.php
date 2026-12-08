@@ -2,6 +2,10 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
+use app\controllers\CartController;
+use app\controllers\CheckoutController;
+use app\controllers\OrderHistoryController;
+use app\controllers\ProfileController;
 use app\controllers\ProductController;
 use app\controllers\StoreController;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -25,6 +29,15 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/register', [AuthController::class, 'showRegister']);
 	$router->post('/register', [AuthController::class, 'register']);
 	$router->post('/logout', [AuthController::class, 'logout']);
+	$router->get('/profile', [ProfileController::class, 'show']);
+	$router->post('/api/profile', [ProfileController::class, 'update']);
+	$router->get('/cart', [CartController::class, 'show']);
+	$router->post('/api/cart/validate', [CartController::class, 'validate']);
+	$router->get('/checkout', [CheckoutController::class, 'show']);
+	$router->post('/api/checkout', [CheckoutController::class, 'create']);
+	$router->get('/orders/@id:[0-9]+/confirmation', [CheckoutController::class, 'confirmation']);
+	$router->get('/orders', [OrderHistoryController::class, 'show']);
+	$router->post('/api/orders/@id:[0-9]+/cancel', [OrderHistoryController::class, 'cancel']);
 	$router->get('/catalogue', [StoreController::class, 'catalog']);
 	$router->get('/api/catalogue', [StoreController::class, 'catalogData']);
 	$router->get('/produits/@id:[0-9]+', [ProductController::class, 'show']);

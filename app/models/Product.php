@@ -160,6 +160,25 @@ class Product
         ];
     }
 
+    public static function cartDetails(array $ids): array
+    {
+        $products = [];
+        foreach (array_chunk(array_values(array_unique($ids)), 500) as $batch) {
+            $placeholders = implode(',', array_fill(0, count($batch), '?'));
+            $stmt = Flight::db()->prepare(
+                "SELECT id, name, size, color, price, stock
+                 FROM products
+                 WHERE deleted_at IS NULL AND id IN ($placeholders)"
+            );
+            $stmt->execute($batch);
+            foreach ($stmt->fetchAll() as $product) {
+                $products[(int) $product['id']] = $product;
+            }
+        }
+
+        return $products;
+    }
+
     public static function find(int $id): ?array
     {
         $stmt = Flight::db()->prepare(

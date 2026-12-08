@@ -16,10 +16,23 @@
 
 		<section class="hero">
 			<div class="hero-copy">
-				<p class="eyebrow">La mode au quotidien</p>
-				<h1>Des pièces choisies pour <em>vous</em>.</h1>
-				<p class="hero-intro">Découvrez une sélection de vêtements et d'accessoires pensés pour accompagner chaque moment de votre journée.</p>
-				<a class="button-link" href="/catalogue">Découvrir le catalogue <span aria-hidden="true">→</span></a>
+				<?php if ($user): ?>
+					<p class="eyebrow">Espace boutique</p>
+					<h1>Bonjour, <?= htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8') ?>.</h1>
+					<p class="hero-intro">Vous êtes connecté avec le rôle <strong><?= htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8') ?></strong>. Retrouvez vos articles et gérez votre espace client.</p>
+				<?php else: ?>
+					<p class="eyebrow">La mode au quotidien</p>
+					<h1>Des pièces choisies pour <em>vous</em>.</h1>
+					<p class="hero-intro">Découvrez une sélection de vêtements et d'accessoires pensés pour accompagner chaque moment de votre journée.</p>
+				<?php endif; ?>
+				<div class="home-links">
+					<a class="button-link" href="/catalogue">Découvrir le catalogue <span aria-hidden="true">→</span></a>
+					<?php if ($user): ?>
+						<a class="text-link" href="/profile">Mon profil</a>
+						<a class="text-link" href="/cart">Mon panier</a>
+						<a class="text-link" href="/orders">Mes commandes</a>
+					<?php endif; ?>
+				</div>
 			</div>
 			<div class="hero-art" aria-hidden="true">
 				<div class="art-sun"></div>

@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\Helpers\Auth;
+use app\Helpers\Csrf;
 use app\Helpers\Flash;
 use app\models\Category;
 use app\models\Product;
@@ -23,7 +24,7 @@ class StoreController
 	{
 		$this->app->render('home', [
 			'user' => Auth::user(),
-			'csrfToken' => $_SESSION['csrf_token'] ?? '',
+			'csrfToken' => Csrf::token(),
 			'messages' => Flash::all(),
 			'categories' => Category::allWithAvailableCount(),
 			'products' => Product::available(),
