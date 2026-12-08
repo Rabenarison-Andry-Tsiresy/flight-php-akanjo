@@ -27,8 +27,11 @@
 	}
 
 	function productCard(product) {
-		const card = element('a', 'product-card');
-		card.href = '/produits/' + encodeURIComponent(product.id);
+		const canViewDetails = productList.dataset.canViewDetails === 'true';
+		const card = element(canViewDetails ? 'a' : 'article', 'product-card');
+		if (canViewDetails) {
+			card.href = '/produits/' + encodeURIComponent(product.id);
+		}
 		const art = element('div', 'product-art');
 		art.setAttribute('aria-hidden', 'true');
 		card.appendChild(art);
@@ -41,6 +44,9 @@
 		}
 		const attributes = [product.size, product.color].filter(Boolean).join(' · ');
 		body.appendChild(element('p', 'product-meta', attributes));
+		if (!canViewDetails) {
+			body.appendChild(element('span', 'product-login-link', 'Connectez-vous pour voir les détails'));
+		}
 
 		const footer = element('div', 'product-card-footer');
 		footer.appendChild(element('strong', '', new Intl.NumberFormat('fr-FR').format(Number(product.price)) + ' Ar'));

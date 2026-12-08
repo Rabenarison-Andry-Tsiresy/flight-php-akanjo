@@ -135,6 +135,7 @@ class AuthController
 			'error' => $error,
 			'values' => $values,
 			'csrfToken' => Csrf::token(),
+			'messages' => Flash::all(),
 		]);
 	}
 }
