@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
+use app\controllers\ProductController;
 use app\controllers\StoreController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -26,6 +27,7 @@ $router->group('', function(Router $router) use ($app) {
 	$router->post('/logout', [AuthController::class, 'logout']);
 	$router->get('/catalogue', [StoreController::class, 'catalog']);
 	$router->get('/api/catalogue', [StoreController::class, 'catalogData']);
+	$router->get('/produits/@id:[0-9]+', [ProductController::class, 'show']);
 
 	$router->get('/hello-world/@name', function($name) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';

@@ -8,6 +8,8 @@ Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par 
 
 L'accueil (`/`) présente les catégories et les articles en stock. Le catalogue (`/catalogue`) propose une recherche XHR, des filtres par catégorie, taille, couleur et prix, ainsi que le tri et la pagination.
 
+Les fiches produit sont accessibles depuis les cartes du catalogue et de l'accueil, à l'adresse `/produits/{id}`. Les articles en rupture restent consultables, tandis que les articles supprimés ou inexistants affichent une page 404.
+
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
 
 This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.
