@@ -651,3 +651,235 @@ button:hover,
 				grid-template-columns: 1fr;
 		}
 }
+
+:root {
+		--ink: #292a24;
+		--muted: #6b6d64;
+		--accent: #45483d;
+		--accent-dark: #30332b;
+		--paper: #fffefa;
+		--line: #e6e2d9;
+		--canvas: #f7f5ef;
+}
+
+body {
+		background: var(--canvas);
+}
+
+.site-header .header-actions form {
+		display: flex;
+		flex-direction: row;
+}
+
+.site-header .header-actions .nav-button {
+		min-height: auto;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		color: var(--ink);
+		font-size: 11px;
+		font-weight: 400;
+}
+
+.auth-shell {
+		display: grid;
+		width: min(100% - 40px, 1180px);
+		min-height: calc(100vh - 300px);
+		align-content: center;
+		justify-items: center;
+		margin: 0 auto;
+		padding: 58px 0;
+}
+
+.auth-card {
+		width: min(100%, 560px);
+		padding: clamp(26px, 5vw, 46px);
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		background: var(--paper);
+		box-shadow: 0 15px 48px rgba(41, 42, 36, .055);
+}
+
+.auth-card h1 {
+		max-width: none;
+		font-family: Arial, Helvetica, sans-serif;
+		font-size: clamp(31px, 5vw, 46px);
+		font-weight: 700;
+		letter-spacing: -.06em;
+		line-height: 1.05;
+}
+
+.auth-card .intro {
+		margin: 13px 0 26px;
+		color: var(--muted);
+		font-size: 13px;
+		line-height: 1.7;
+}
+
+.auth-card label {
+		margin: 0 0 7px;
+		font-size: 11px;
+		font-weight: 700;
+}
+
+.auth-card input,
+.auth-card select,
+.auth-card textarea {
+		min-height: 46px;
+		margin-bottom: 16px;
+		border: 1px solid var(--line);
+		border-radius: 7px;
+		background: #fff;
+		font-size: 13px;
+}
+
+.auth-card input:focus,
+.auth-card select:focus,
+.auth-card textarea:focus {
+		border-color: #9a9b85;
+		outline: 3px solid rgba(69, 72, 61, .1);
+}
+
+.auth-card button:not(.nav-button),
+.auth-card .button-link {
+		min-height: 47px;
+		border-radius: 999px;
+		background: var(--accent);
+		font-size: 12px;
+}
+
+.auth-card button:not(.nav-button):hover,
+.auth-card .button-link:hover {
+		background: var(--accent-dark);
+}
+
+.auth-card .message {
+		border-radius: 7px;
+		font-size: 12px;
+}
+
+.auth-card .switch-link {
+		margin-top: 21px;
+		font-size: 12px;
+}
+
+.auth-card .switch-link a,
+.auth-card a {
+		color: var(--accent);
+}
+
+.auth-card .button-link {
+		color: var(--paper);
+}
+
+.auth-card .button-link.secondary {
+		border: 1px solid var(--line);
+		background: transparent;
+		color: var(--accent);
+}
+
+.auth-card .button-link.secondary:hover {
+		background: #efeee7;
+}
+
+.auth-card .role-note,
+.auth-card .test-accounts {
+		color: var(--muted);
+}
+
+.profile-details,
+.cart-card form,
+.checkout-customer,
+.checkout-payment,
+.order-card,
+.order-details {
+		border-color: var(--line);
+		border-radius: 9px;
+		background: #f7f6f0;
+}
+
+.profile-card {
+		width: min(100%, 700px);
+}
+
+.cart-card {
+		width: min(100%, 850px);
+}
+
+.checkout-card,
+.confirmation-card {
+		width: min(100%, 780px);
+}
+
+.order-history-card {
+		width: min(100%, 920px);
+}
+
+.cart-summary {
+		border-color: var(--line);
+}
+
+.cart-summary strong,
+.checkout-payment strong {
+		color: var(--accent);
+}
+
+.order-status-en_attente {
+		background: #f4ecd8;
+		color: #725b2c;
+}
+
+.order-status-payee,
+.order-status-livree {
+		background: #e8eee3;
+		color: #465a40;
+}
+
+.order-status-annulee {
+		background: #f6e8e3;
+		color: #8d4034;
+}
+
+.order-cancel-button {
+		background: #94483c !important;
+}
+
+.order-cancel-button:hover {
+		background: #793b31 !important;
+}
+
+.home-actions {
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.footer-note {
+		display: none;
+}
+
+@media (max-width: 760px) {
+		.auth-shell {
+			width: calc(100% - 28px);
+			min-height: 66vh;
+			padding: 36px 0;
+		}
+
+		.cart-item-controls {
+			grid-template-columns: auto minmax(76px, 100px) 1fr auto;
+		}
+}
+
+@media (max-width: 520px) {
+		.auth-shell {
+			width: calc(100% - 24px);
+			padding: 26px 0;
+		}
+
+		.auth-card {
+			padding: 25px 20px;
+		}
+
+		.cart-item-controls {
+			grid-template-columns: minmax(76px, 100px) 1fr;
+		}
+}

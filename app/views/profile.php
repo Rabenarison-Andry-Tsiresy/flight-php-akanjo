@@ -4,12 +4,13 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Mon profil | Akanjo</title>
+	<link rel="stylesheet" href="/assets/store.css">
 	<link rel="stylesheet" href="/assets/auth.css">
 	<script src="/assets/profile.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 <body>
+	<?php require __DIR__ . '/store/header.php'; ?>
 	<main class="auth-shell">
-		<a class="brand" href="/" aria-label="Akanjo, accueil"><span class="brand-mark">A</span> AKANJO</a>
 		<section class="auth-card profile-card" aria-labelledby="profile-title">
 			<?php foreach ($messages as $message): ?>
 				<p class="message <?= htmlspecialchars($message['type'], ENT_QUOTES, 'UTF-8') ?>" role="status"><?= htmlspecialchars($message['message'], ENT_QUOTES, 'UTF-8') ?></p>
@@ -48,7 +49,7 @@
 
 			<p class="switch-link"><a href="/">Retour à l’accueil</a></p>
 		</section>
-		<p class="footer-note">La boutique Akanjo · Madagascar</p>
 	</main>
+	<?php require __DIR__ . '/store/footer.php'; ?>
 </body>
 </html>

@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\Helpers\Auth;
+use app\Helpers\Csrf;
 use app\Helpers\Flash;
 use app\models\Customer;
 use app\models\Order;
@@ -187,6 +188,9 @@ class CheckoutController
 		}
 
 		$this->app->render('order-confirmation', [
+			'user' => Auth::user(),
+			'csrfToken' => Csrf::token(),
+			'cspNonce' => $this->app->get('csp_nonce'),
 			'order' => $order,
 			'lines' => OrderLine::byOrder((int) $id),
 			'cartClearFailed' => ($_GET['cart_clear_failed'] ?? '') === '1',

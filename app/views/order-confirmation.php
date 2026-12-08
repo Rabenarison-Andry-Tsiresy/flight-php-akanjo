@@ -4,11 +4,12 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Commande confirmée | Akanjo</title>
+	<link rel="stylesheet" href="/assets/store.css">
 	<link rel="stylesheet" href="/assets/auth.css">
 </head>
 <body>
+	<?php require __DIR__ . '/store/header.php'; ?>
 	<main class="auth-shell">
-		<a class="brand" href="/" aria-label="Akanjo, accueil"><span class="brand-mark">A</span> AKANJO</a>
 		<section class="auth-card confirmation-card" aria-labelledby="confirmation-title">
 			<p class="eyebrow">Commande enregistrée</p>
 			<h1 id="confirmation-title">Merci pour votre commande</h1>
@@ -68,7 +69,7 @@
 				<a class="button-link secondary" href="/cart">Continuer mes achats</a>
 			</div>
 		</section>
-		<p class="footer-note">La boutique Akanjo · Madagascar</p>
 	</main>
+	<?php require __DIR__ . '/store/footer.php'; ?>
 </body>
 </html>

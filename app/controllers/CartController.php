@@ -18,6 +18,7 @@ class CartController
 	public function show(): void
 	{
 		Auth::requireLogin();
+		$user = Auth::user();
 
 		$sessionCart = $_SESSION['cart'] ?? [];
 		if (!is_array($sessionCart)) {
@@ -36,6 +37,7 @@ class CartController
 		}
 
 		$this->app->render('cart', [
+			'user' => $user,
 			'products' => Product::available(),
 			'sessionItems' => $sessionItems,
 			'csrfToken' => $_SESSION['csrf_token'],

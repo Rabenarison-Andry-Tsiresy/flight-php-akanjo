@@ -31,6 +31,7 @@ class ManagementController
 			'user' => $user,
 			'isAdmin' => $isAdmin,
 			'csrfToken' => Csrf::token(),
+			'cspNonce' => $this->app->get('csp_nonce'),
 			'messages' => Flash::all(),
 			'categories' => Category::all(),
 			'products' => Product::allForManagement(),

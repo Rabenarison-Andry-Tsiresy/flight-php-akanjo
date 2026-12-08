@@ -4,12 +4,13 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Mes commandes | Akanjo</title>
+	<link rel="stylesheet" href="/assets/store.css">
 	<link rel="stylesheet" href="/assets/auth.css">
 	<script src="/assets/order-history.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 <body>
+	<?php require __DIR__ . '/store/header.php'; ?>
 	<main class="auth-shell">
-		<a class="brand" href="/" aria-label="Akanjo, accueil"><span class="brand-mark">A</span> AKANJO</a>
 		<section class="auth-card order-history-card" aria-labelledby="orders-title">
 			<p class="eyebrow">Votre espace</p>
 			<h1 id="orders-title">Historique de mes commandes</h1>
@@ -96,7 +97,7 @@
 				<a class="button-link secondary" href="/">Retour à l’accueil</a>
 			</div>
 		</section>
-		<p class="footer-note">La boutique Akanjo · Madagascar</p>
 	</main>
+	<?php require __DIR__ . '/store/footer.php'; ?>
 </body>
 </html>
