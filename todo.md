@@ -37,7 +37,7 @@
 - [x]  Afficher les informations du produit.
 - [x]  Afficher le prix, la taille, la couleur et le stock.
 - [x]  Gérer les produits indisponibles.
-- [ ]  Ajouter le bouton d'ajout au panier.
+- [x]  Ajouter le bouton d'ajout au panier.
 
 ### 4. Interface boutique
 

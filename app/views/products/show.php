@@ -55,7 +55,12 @@
 				</dl>
 
 				<?php if ((int) $product['stock'] > 0): ?>
-					<p class="availability-note">Cet article est disponible. Consultez le catalogue pour découvrir d'autres pièces.</p>
+					<form class="add-to-cart-form" method="post" action="/panier/ajouter/<?= (int) $product['id'] ?>">
+						<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+						<label for="product-quantity">Quantité</label>
+						<input id="product-quantity" name="quantity" type="number" min="1" max="<?= (int) $product['stock'] ?>" value="1" required>
+						<button class="button-link" type="submit">Ajouter au panier</button>
+					</form>
 				<?php else: ?>
 					<p class="availability-note">Cet article est momentanément indisponible.</p>
 				<?php endif; ?>

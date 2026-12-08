@@ -671,8 +671,55 @@ h1 em {
 	line-height: 1.6;
 }
 
+.add-to-cart-form {
+	display: grid;
+	grid-template-columns: minmax(100px, 150px) 1fr;
+	gap: 10px 12px;
+	align-items: end;
+	margin: 24px 0;
+}
+
+.add-to-cart-form label {
+	grid-column: 1 / -1;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.add-to-cart-form input {
+	width: 100%;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	background: white;
+	color: var(--ink);
+	font: inherit;
+}
+
+.add-to-cart-form input:focus {
+	border-color: var(--accent);
+	outline: 3px solid rgba(73, 108, 74, .15);
+}
+
+.add-to-cart-form .button-link {
+	width: 100%;
+	cursor: pointer;
+	font: inherit;
+	font-size: 12px;
+}
+
 .detail-back-link {
 	width: fit-content;
+}
+
+@media (max-width: 480px) {
+	.add-to-cart-form {
+		grid-template-columns: 1fr;
+	}
+
+	.add-to-cart-form label {
+		grid-column: auto;
+	}
 }
 
 .product-not-found {

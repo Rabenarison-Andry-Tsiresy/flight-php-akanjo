@@ -28,6 +28,7 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/catalogue', [StoreController::class, 'catalog']);
 	$router->get('/api/catalogue', [StoreController::class, 'catalogData']);
 	$router->get('/produits/@id:[0-9]+', [ProductController::class, 'show']);
+	$router->post('/panier/ajouter/@id:[0-9]+', [ProductController::class, 'addToCart']);
 
 	$router->get('/hello-world/@name', function($name) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';
