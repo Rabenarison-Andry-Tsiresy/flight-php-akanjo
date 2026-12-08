@@ -24,6 +24,8 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/register', [AuthController::class, 'showRegister']);
 	$router->post('/register', [AuthController::class, 'register']);
 	$router->post('/logout', [AuthController::class, 'logout']);
+	$router->get('/catalogue', [StoreController::class, 'catalog']);
+	$router->get('/api/catalogue', [StoreController::class, 'catalogData']);
 
 	$router->get('/hello-world/@name', function($name) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';

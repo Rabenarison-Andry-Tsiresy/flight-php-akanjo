@@ -55,6 +55,79 @@ class Product
         )->fetchAll();
     }
 
+    public static function filterOptions(): array
+    {
+        $rows = Flight::db()->query(
+            'SELECT DISTINCT size, color
+             FROM products
+             WHERE deleted_at IS NULL AND stock > 0
+             ORDER BY size, color'
+        )->fetchAll();
+
+        $sizes = [];
+        $colors = [];
+        foreach ($rows as $row) {
+            if ($row['size'] !== null && $row['size'] !== '') {
+                $sizes[$row['size']] = $row['size'];
+            }
+            if ($row['color'] !== null && $row['color'] !== '') {
+                $colors[$row['color']] = $row['color'];
+            }
+        }
+
+        return ['sizes' => array_values($sizes), 'colors' => array_values($colors)];
+    }
+
+    public static function search(array $filters): array
+    {
+        $where = ['p.deleted_at IS NULL', 'p.stock > 0'];
+        $params = [];
+
+        if (($filters['q'] ?? '') !== '') {
+            $term = '%' . $filters['q'] . '%';
+            $where[] = '(p.name LIKE :name OR p.description LIKE :description OR p.color LIKE :color OR c.name LIKE :category)';
+            $params[':name'] = $term;
+            $params[':description'] = $term;
+            $params[':color'] = $term;
+            $params[':category'] = $term;
+        }
+        if (!empty($filters['category_id'])) {
+            $where[] = 'p.category_id = :category_id';
+            $params[':category_id'] = (int) $filters['category_id'];
+        }
+        if (($filters['size'] ?? '') !== '') {
+            $where[] = 'p.size = :size';
+            $params[':size'] = $filters['size'];
+        }
+        if (($filters['color'] ?? '') !== '') {
+            $where[] = 'p.color = :color';
+            $params[':color'] = $filters['color'];
+        }
+        if (isset($filters['min_price'])) {
+            $where[] = 'p.price >= :min_price';
+            $params[':min_price'] = (int) $filters['min_price'];
+        }
+        if (isset($filters['max_price'])) {
+            $where[] = 'p.price <= :max_price';
+            $params[':max_price'] = (int) $filters['max_price'];
+        }
+
+        $stmt = Flight::db()->prepare(
+            'SELECT p.id, p.name, p.description, p.size, p.color, p.price, p.stock, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE ' . implode(' AND ', $where) . '
+             ORDER BY p.name'
+        );
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $stmt->execute();
+        $items = $stmt->fetchAll();
+
+        return ['items' => $items, 'total' => count($items)];
+    }
+
     public static function find(int $id): ?array
     {
         $stmt = Flight::db()->prepare(

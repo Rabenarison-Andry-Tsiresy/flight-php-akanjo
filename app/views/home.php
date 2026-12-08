@@ -7,22 +7,7 @@
 	<link rel="stylesheet" href="/assets/store.css">
 </head>
 <body>
-	<header class="site-header">
-		<a class="brand" href="/" aria-label="Akanjo, accueil"><span class="brand-mark">A</span> AKANJO</a>
-		<nav class="main-nav" aria-label="Navigation principale">
-			<a href="/" aria-current="page">Accueil</a>
-			<?php if ($user): ?>
-				<span class="nav-user">Bonjour, <?= htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8') ?></span>
-				<form method="post" action="/logout">
-					<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-					<button class="nav-button" type="submit">Déconnexion</button>
-				</form>
-			<?php else: ?>
-				<a href="/login">Connexion</a>
-				<a class="nav-cta" href="/register">Créer un compte</a>
-			<?php endif; ?>
-		</nav>
-	</header>
+	<?php require __DIR__ . '/store/header.php'; ?>
 
 	<main>
 		<?php foreach ($messages as $message): ?>
@@ -34,7 +19,7 @@
 				<p class="eyebrow">La mode au quotidien</p>
 				<h1>Des pièces choisies pour <em>vous</em>.</h1>
 				<p class="hero-intro">Découvrez une sélection de vêtements et d'accessoires pensés pour accompagner chaque moment de votre journée.</p>
-				<a class="button-link" href="/register">Rejoindre Akanjo <span aria-hidden="true">→</span></a>
+				<a class="button-link" href="/catalogue">Découvrir le catalogue <span aria-hidden="true">→</span></a>
 			</div>
 			<div class="hero-art" aria-hidden="true">
 				<div class="art-sun"></div>
@@ -59,11 +44,11 @@
 			</div>
 			<div class="category-grid">
 				<?php foreach ($categories as $index => $category): ?>
-					<article class="category-card">
+					<a class="category-card" href="/catalogue?category=<?= (int) $category['id'] ?>">
 						<span class="category-number"><?= str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) ?></span>
 						<h3><?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?></h3>
 						<p><?= (int) $category['available_count'] ?> article(s) disponible(s)</p>
-					</article>
+					</a>
 				<?php endforeach; ?>
 			</div>
 		</section>
@@ -79,19 +64,7 @@
 			<?php if ($products): ?>
 				<div class="product-grid">
 					<?php foreach ($products as $product): ?>
-						<?php $attributes = array_filter([$product['size'] ?? null, $product['color'] ?? null], static fn ($value) => $value !== null && $value !== ''); ?>
-						<article class="product-card">
-							<div class="product-art" aria-hidden="true"></div>
-							<div class="product-card-body">
-								<p class="product-category"><?= htmlspecialchars($product['category_name'], ENT_QUOTES, 'UTF-8') ?></p>
-								<h3><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></h3>
-								<p class="product-meta"><?= htmlspecialchars(implode(' · ', $attributes), ENT_QUOTES, 'UTF-8') ?></p>
-								<div class="product-card-footer">
-									<strong><?= number_format((int) $product['price'], 0, ',', ' ') ?> Ar</strong>
-									<span><?= (int) $product['stock'] ?> en stock</span>
-								</div>
-							</div>
-						</article>
+						<?php require __DIR__ . '/store/product-card.php'; ?>
 					<?php endforeach; ?>
 				</div>
 			<?php else: ?>

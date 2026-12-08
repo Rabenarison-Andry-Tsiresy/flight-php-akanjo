@@ -25,9 +25,9 @@
 - [x]  Créer la page d'accueil.
 - [x]  Afficher les catégories.
 - [x]  Afficher les produits disponibles.
-- [ ]  Créer la page catalogue.
-- [ ]  Implémenter la recherche avec XHR.
-- [ ]  Implémenter les filtres.
+- [x]  Créer la page catalogue.
+- [x]  Implémenter la recherche avec XHR.
+- [x]  Implémenter les filtres.
 - [ ]  Implémenter le tri et la pagination.
 - [ ]  Gérer les résultats vides.
 

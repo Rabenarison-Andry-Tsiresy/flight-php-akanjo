@@ -1,0 +1,16 @@
+<?php $attributes = array_filter([$product['size'] ?? null, $product['color'] ?? null], static fn ($value) => $value !== null && $value !== ''); ?>
+<article class="product-card">
+	<div class="product-art" aria-hidden="true"></div>
+	<div class="product-card-body">
+		<p class="product-category"><?= htmlspecialchars($product['category_name'], ENT_QUOTES, 'UTF-8') ?></p>
+		<h3><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+		<?php if (!empty($product['description'])): ?>
+			<p class="product-description"><?= htmlspecialchars($product['description'], ENT_QUOTES, 'UTF-8') ?></p>
+		<?php endif; ?>
+		<p class="product-meta"><?= htmlspecialchars(implode(' · ', $attributes), ENT_QUOTES, 'UTF-8') ?></p>
+		<div class="product-card-footer">
+			<strong><?= number_format((int) $product['price'], 0, ',', ' ') ?> Ar</strong>
+			<span><?= (int) $product['stock'] ?> en stock</span>
+		</div>
+	</div>
+</article>
