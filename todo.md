@@ -41,10 +41,10 @@
 
 ### 4. Interface boutique
 
-- [ ]  Créer la navigation principale.
-- [ ]  Créer les composants réutilisables.
-- [ ]  Gérer les chargements et les erreurs.
-- [ ]  Tester les fonctionnalités de la boutique.
+- [X]  Créer la navigation principale.
+- [X]  Créer les composants réutilisables.
+- [X]  Gérer les chargements et les erreurs.
+- [X]  Tester les fonctionnalités de la boutique.
 
 ---
 
