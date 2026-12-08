@@ -89,7 +89,7 @@
 				</div>
 				<p id="catalog-summary" aria-live="polite"><?= (int) $total ?> article(s)</p>
 			</div>
-			<div id="product-list" class="product-grid">
+			<div id="product-list" class="product-grid" data-can-view-details="<?= $user ? 'true' : 'false' ?>">
 				<?php foreach ($items as $product): ?>
 					<?php require __DIR__ . '/store/product-card.php'; ?>
 				<?php endforeach; ?>

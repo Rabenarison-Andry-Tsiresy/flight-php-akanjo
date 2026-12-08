@@ -19,6 +19,8 @@ class ProductController
 
 	public function show(string $id): void
 	{
+		Auth::requireLogin();
+
 		$productId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 		$product = $productId === false ? null : Product::find($productId);
 		if ($product === null) {
@@ -36,6 +38,8 @@ class ProductController
 
 	public function addToCart(string $id): void
 	{
+		Auth::requireLogin();
+
 		$productId = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 		if ($productId === false) {
 			$this->renderNotFound();

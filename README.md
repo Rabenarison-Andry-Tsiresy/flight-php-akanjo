@@ -8,7 +8,7 @@ Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par 
 
 L'accueil (`/`) présente les catégories et les articles en stock. Le catalogue (`/catalogue`) propose une recherche XHR, des filtres par catégorie, taille, couleur et prix, ainsi que le tri et la pagination.
 
-Les fiches produit sont accessibles depuis les cartes du catalogue et de l'accueil, à l'adresse `/produits/{id}`. Les articles en rupture restent consultables, tandis que les articles supprimés ou inexistants affichent une page 404.
+Le catalogue reste public. Les fiches produit (`/produits/{id}`) et l'ajout au panier sont réservés aux utilisateurs connectés; les visiteurs sont redirigés vers la connexion. Les articles en rupture restent consultables une fois connecté, tandis que les articles supprimés ou inexistants affichent une page 404.
 
 Depuis une fiche disponible, le formulaire ajoute la quantité demandée au panier de session après vérification du jeton CSRF et du stock courant.
 
