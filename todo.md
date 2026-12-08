@@ -28,8 +28,8 @@
 - [x]  Créer la page catalogue.
 - [x]  Implémenter la recherche avec XHR.
 - [x]  Implémenter les filtres.
-- [ ]  Implémenter le tri et la pagination.
-- [ ]  Gérer les résultats vides.
+- [x]  Implémenter le tri et la pagination.
+- [x]  Gérer les résultats vides.
 
 ### 3. Détails des produits
 

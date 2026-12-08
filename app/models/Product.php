@@ -8,11 +8,11 @@ class Product
 {
     // Colonnes autorisées pour le tri (évite l'injection SQL via ORDER BY)
     private const SORTS = [
-        'name'       => 'p.name ASC',
-        'price_asc'  => 'p.price ASC',
-        'price_desc' => 'p.price DESC',
-        'stock'      => 'p.stock ASC',
-        'recent'     => 'p.created_at DESC',
+        'name'       => 'p.name ASC, p.id ASC',
+        'price_asc'  => 'p.price ASC, p.id ASC',
+        'price_desc' => 'p.price DESC, p.id ASC',
+        'stock'      => 'p.stock ASC, p.id ASC',
+        'recent'     => 'p.created_at DESC, p.id DESC',
     ];
 
     public static function paginate(int $page, int $perPage, string $search = '', ?int $categoryId = null, string $sort = 'name'): array
@@ -78,7 +78,12 @@ class Product
         return ['sizes' => array_values($sizes), 'colors' => array_values($colors)];
     }
 
-    public static function search(array $filters): array
+    public static function sortOptions(): array
+    {
+        return array_keys(self::SORTS);
+    }
+
+    public static function search(array $filters, int $page = 1, int $perPage = 12, string $sort = 'name'): array
     {
         $where = ['p.deleted_at IS NULL', 'p.stock > 0'];
         $params = [];
@@ -112,20 +117,47 @@ class Product
             $params[':max_price'] = (int) $filters['max_price'];
         }
 
+        $whereSql = implode(' AND ', $where);
+        $db = Flight::db();
+        $count = $db->prepare(
+            'SELECT COUNT(*)
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE ' . $whereSql
+        );
+        foreach ($params as $key => $value) {
+            $count->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $count->execute();
+        $total = (int) $count->fetchColumn();
+
+        $perPage = max(1, min(48, $perPage));
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $pages);
+        $orderBy = self::SORTS[$sort] ?? self::SORTS['name'];
         $stmt = Flight::db()->prepare(
             'SELECT p.id, p.name, p.description, p.size, p.color, p.price, p.stock, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
-             WHERE ' . implode(' AND ', $where) . '
-             ORDER BY p.name'
+             WHERE ' . $whereSql . '
+             ORDER BY ' . $orderBy . '
+             LIMIT :limit OFFSET :offset'
         );
         foreach ($params as $key => $value) {
             $stmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
         }
+        $stmt->bindValue(':limit', $perPage, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', ($page - 1) * $perPage, \PDO::PARAM_INT);
         $stmt->execute();
         $items = $stmt->fetchAll();
 
-        return ['items' => $items, 'total' => count($items)];
+        return [
+            'items' => $items,
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'per_page' => $perPage,
+        ];
     }
 
     public static function find(int $id): ?array

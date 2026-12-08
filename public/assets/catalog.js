@@ -8,6 +8,11 @@
 	const summary = document.getElementById('catalog-summary');
 	const emptyState = document.getElementById('catalog-empty');
 	const errorState = document.getElementById('catalog-error');
+	const pagination = document.getElementById('catalog-pagination');
+	const pageInput = document.getElementById('catalog-page');
+	const pageLabel = document.getElementById('page-label');
+	const previousPage = document.getElementById('previous-page');
+	const nextPage = document.getElementById('next-page');
 	let searchTimer;
 
 	function element(tag, className, text) {
@@ -73,7 +78,14 @@
 				productList.appendChild(productCard(product));
 			});
 			summary.textContent = response.total + ' article(s)';
-			emptyState.hidden = response.items.length > 0;
+			emptyState.hidden = response.total > 0;
+			pageInput.value = response.page;
+			pageLabel.textContent = 'Page ' + response.page + ' sur ' + response.pages;
+			previousPage.dataset.page = Math.max(1, response.page - 1);
+			previousPage.disabled = response.page <= 1;
+			nextPage.dataset.page = Math.min(response.pages, response.page + 1);
+			nextPage.disabled = response.page >= response.pages;
+			pagination.hidden = response.pages <= 1;
 		};
 		request.onerror = function () {
 			showError('Une erreur réseau empêche de charger le catalogue.');
@@ -83,15 +95,27 @@
 
 	form.addEventListener('submit', function (event) {
 		event.preventDefault();
+		pageInput.value = 1;
 		loadProducts();
 	});
 
 	form.querySelectorAll('select, input[type="number"]').forEach(function (field) {
-		field.addEventListener('change', loadProducts);
+		field.addEventListener('change', function () {
+			pageInput.value = 1;
+			loadProducts();
+		});
 	});
 
 	form.elements.q.addEventListener('input', function () {
 		window.clearTimeout(searchTimer);
+		pageInput.value = 1;
 		searchTimer = window.setTimeout(loadProducts, 250);
+	});
+
+	[previousPage, nextPage].forEach(function (button) {
+		button.addEventListener('click', function () {
+			pageInput.value = button.dataset.page;
+			loadProducts();
+		});
 	});
 })();

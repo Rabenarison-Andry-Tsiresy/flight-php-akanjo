@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Catalogue | Akanjo</title>
 	<link rel="stylesheet" href="/assets/store.css">
-	<script src="/assets/catalog.js" defer></script>
+	<script src="/assets/catalog.js" nonce="<?= htmlspecialchars($scriptNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 <body>
 	<?php require __DIR__ . '/store/header.php'; ?>
@@ -59,11 +59,22 @@
 					<label for="filter-max-price">Prix maximum (Ar)</label>
 					<input id="filter-max-price" name="max_price" type="number" min="0" step="1" value="<?= htmlspecialchars((string) ($filters['max_price'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
 				</div>
+				<div class="filter-field">
+					<label for="filter-sort">Trier par</label>
+					<select id="filter-sort" name="sort">
+						<option value="name" <?= $filters['sort'] === 'name' ? 'selected' : '' ?>>Nom</option>
+						<option value="recent" <?= $filters['sort'] === 'recent' ? 'selected' : '' ?>>Plus récents</option>
+						<option value="price_asc" <?= $filters['sort'] === 'price_asc' ? 'selected' : '' ?>>Prix croissant</option>
+						<option value="price_desc" <?= $filters['sort'] === 'price_desc' ? 'selected' : '' ?>>Prix décroissant</option>
+						<option value="stock" <?= $filters['sort'] === 'stock' ? 'selected' : '' ?>>Stock croissant</option>
+					</select>
+				</div>
 			</div>
 			<div class="filter-actions">
 				<button class="button-link" type="submit">Appliquer les filtres</button>
 				<a class="reset-link" href="/catalogue">Réinitialiser</a>
 			</div>
+			<input id="catalog-page" name="page" type="hidden" value="<?= (int) $page ?>">
 		</form>
 
 		<?php if ($error !== null): ?>
@@ -83,8 +94,13 @@
 					<?php require __DIR__ . '/store/product-card.php'; ?>
 				<?php endforeach; ?>
 			</div>
-			<p id="catalog-empty" class="empty-note" <?= $items ? 'hidden' : '' ?>>Aucun produit ne correspond à ces critères.</p>
+			<p id="catalog-empty" class="empty-note" <?= $items || $error !== null ? 'hidden' : '' ?>>Aucun produit ne correspond à ces critères.</p>
 			<p id="catalog-error" class="catalog-error" role="alert" hidden></p>
+			<nav id="catalog-pagination" class="pagination" aria-label="Pagination du catalogue" <?= $pages <= 1 ? 'hidden' : '' ?>>
+				<button id="previous-page" class="pagination-button" type="button" aria-label="Page précédente" data-page="<?= max(1, $page - 1) ?>" <?= $page <= 1 ? 'disabled' : '' ?>>← Précédent</button>
+				<span id="page-label">Page <?= (int) $page ?> sur <?= (int) $pages ?></span>
+				<button id="next-page" class="pagination-button" type="button" aria-label="Page suivante" data-page="<?= min($pages, $page + 1) ?>" <?= $page >= $pages ? 'disabled' : '' ?>>Suivant →</button>
+			</nav>
 		</section>
 	</main>
 	<footer class="site-footer"><span>AKANJO</span><span>La boutique qui vous ressemble.</span></footer>
