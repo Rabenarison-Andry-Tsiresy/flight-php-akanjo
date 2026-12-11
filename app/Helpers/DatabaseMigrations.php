@@ -113,6 +113,21 @@ class DatabaseMigrations
 				throw $exception;
 			}
 		}
+
+		$version = (int) $db->query('PRAGMA user_version')->fetchColumn();
+		if ($version < 5) {
+			$db->beginTransaction();
+			try {
+				self::addColumn($db, 'products', 'image_path', 'TEXT');
+				$db->exec('PRAGMA user_version = 5');
+				$db->commit();
+			} catch (Throwable $exception) {
+				if ($db->inTransaction()) {
+					$db->rollBack();
+				}
+				throw $exception;
+			}
+		}
 	}
 
 	private static function migrateUserRoles(PDO $db): void
