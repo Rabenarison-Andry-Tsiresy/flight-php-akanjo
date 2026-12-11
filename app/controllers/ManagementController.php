@@ -9,7 +9,9 @@ use app\Helpers\ProductImageUpload;
 use app\Helpers\ProductImageUploadException;
 use app\models\AuditLog;
 use app\models\Category;
+use app\models\Order;
 use app\models\Product;
+use app\models\Stats;
 use app\models\User;
 use Flight;
 use flight\Engine;
@@ -32,6 +34,7 @@ class ManagementController
 		Auth::requireRole(self::PRODUCT_MANAGERS);
 		$user = Auth::user();
 		$isAdmin = $user['role'] === 'administrateur';
+		$stockOnly = ($_GET['stock_bas'] ?? '') === '1';
 
 		$this->app->render('management', [
 			'user' => $user,
@@ -39,9 +42,27 @@ class ManagementController
 			'csrfToken' => Csrf::token(),
 			'cspNonce' => $this->app->get('csp_nonce'),
 			'messages' => Flash::all(),
+			'lowStockThreshold' => Product::LOW_STOCK_THRESHOLD,
+			'lowStockCount' => Stats::lowStockCount(Product::LOW_STOCK_THRESHOLD),
+			'overdueDays' => Order::OVERDUE_AFTER_DAYS,
+			'overdueOrderCount' => Stats::overdueOrderCount(Order::OVERDUE_AFTER_DAYS),
 			'categories' => Category::all(),
-			'products' => Product::allForManagement(),
+			'products' => $stockOnly ? Product::lowStock(Product::LOW_STOCK_THRESHOLD) : Product::allForManagement(),
+			'stockOnly' => $stockOnly,
 			'users' => $isAdmin ? User::all() : [],
+		]);
+	}
+
+	public function overdueOrders(): void
+	{
+		Auth::requireRole(self::PRODUCT_MANAGERS);
+
+		$this->app->render('overdue-orders', [
+			'user' => Auth::user(),
+			'csrfToken' => Csrf::token(),
+			'cspNonce' => $this->app->get('csp_nonce'),
+			'orders' => Order::overduePending(),
+			'overdueDays' => Order::OVERDUE_AFTER_DAYS,
 		]);
 	}
 

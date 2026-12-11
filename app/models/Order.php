@@ -8,6 +8,7 @@ use PDO;
 
 class Order
 {
+    public const OVERDUE_AFTER_DAYS = 7;
     public const STATUSES = ['en_attente', 'payee', 'livree', 'annulee'];
     public const STATUS_LABELS = [
         'en_attente' => 'En attente',
@@ -53,6 +54,20 @@ class Order
         $stmt->execute();
 
         return ['items' => $stmt->fetchAll(), 'total' => $total, 'pages' => max(1, (int) ceil($total / $perPage))];
+    }
+
+    public static function overduePending(): array
+    {
+        $stmt = Flight::db()->prepare(
+            "SELECT o.id, o.status, o.created_at, o.total, c.name AS customer_name
+             FROM orders o
+             JOIN customers c ON c.id = o.customer_id
+             WHERE o.status = 'en_attente'
+               AND o.created_at <= datetime('now', :cutoff)
+             ORDER BY o.created_at ASC, o.id ASC"
+        );
+        $stmt->execute([':cutoff' => '-' . self::OVERDUE_AFTER_DAYS . ' days']);
+        return $stmt->fetchAll();
     }
 
     public static function find(int $id): ?array
