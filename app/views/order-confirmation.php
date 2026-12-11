@@ -33,7 +33,7 @@
 				<div>
 					<span class="profile-label">Paiement</span>
 					<p>Paiement à la livraison</p>
-					<p>Statut : en attente</p>
+					<p>Statut : <?= htmlspecialchars($statusLabels[$order['status']] ?? $order['status'], ENT_QUOTES, 'UTF-8') ?></p>
 				</div>
 				<div>
 					<span class="profile-label">Date</span>
@@ -62,6 +62,28 @@
 				<span>Total de la commande</span>
 				<strong><?= number_format((int) $order['total'], 0, ',', ' ') ?> Ar</strong>
 			</div>
+
+			<section class="order-status-history" aria-labelledby="status-history-title">
+				<h2 id="status-history-title">Historique du statut</h2>
+				<?php if (!$statusHistory): ?>
+					<p>Le suivi des statuts n’était pas activé lors de cette commande.</p>
+				<?php else: ?>
+					<ol>
+						<?php foreach ($statusHistory as $event): ?>
+							<li>
+								<time datetime="<?= htmlspecialchars($event['changed_at'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($event['changed_at'], ENT_QUOTES, 'UTF-8') ?></time>
+								<span>
+									<?= $event['old_status'] === null
+										? 'Commande créée'
+										: htmlspecialchars($statusLabels[$event['old_status']] ?? $event['old_status'], ENT_QUOTES, 'UTF-8') . ' → ' ?>
+									<?= htmlspecialchars($statusLabels[$event['new_status']] ?? $event['new_status'], ENT_QUOTES, 'UTF-8') ?>
+								</span>
+								<span>Par <?= $event['changed_by_user_id'] === null ? 'le système' : 'le compte #' . (int) $event['changed_by_user_id'] ?></span>
+							</li>
+						<?php endforeach; ?>
+					</ol>
+				<?php endif; ?>
+			</section>
 
 			<div class="home-actions confirmation-actions">
 				<a class="button-link" href="/">Retour à l’accueil</a>

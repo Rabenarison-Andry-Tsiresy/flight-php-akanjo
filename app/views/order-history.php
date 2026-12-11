@@ -76,6 +76,7 @@
 								<span>Total de la commande</span>
 								<strong><?= number_format((int) $order['total'], 0, ',', ' ') ?> Ar</strong>
 							</div>
+							<p><a href="/orders/<?= (int) $order['id'] ?>/confirmation">Voir les détails et l’historique du statut</a></p>
 
 							<?php if ($status === 'en_attente'): ?>
 								<form class="order-cancel-form" action="/api/orders/<?= (int) $order['id'] ?>/cancel" method="post" data-order-cancel-form>

@@ -26,6 +26,9 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 				<?php if (in_array($user['role'], ['vendeur', 'administrateur'], true)): ?>
 					<a class="header-manage" href="/gestion">Gestion</a>
 				<?php endif; ?>
+				<?php if ($user['role'] === 'administrateur'): ?>
+					<a class="header-manage" href="/admin/journal">Journal</a>
+				<?php endif; ?>
 				<form method="post" action="/logout">
 					<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 					<button class="nav-button" type="submit">Quitter</button>
@@ -42,3 +45,4 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 	</div>
 </header>
 <script src="/assets/store-nav.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
+<script src="/assets/product-images.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>

@@ -5,10 +5,16 @@ namespace app\controllers;
 use app\Helpers\Auth;
 use app\Helpers\Csrf;
 use app\Helpers\Flash;
+use app\Helpers\ProductImageUpload;
+use app\Helpers\ProductImageUploadException;
+use app\models\AuditLog;
 use app\models\Category;
 use app\models\Product;
 use app\models\User;
+use Flight;
 use flight\Engine;
+use Throwable;
+use PDOException;
 
 class ManagementController
 {
@@ -42,44 +48,91 @@ class ManagementController
 	public function createProduct(): void
 	{
 		Auth::requireRole(self::PRODUCT_MANAGERS);
+		if ($this->requestExceedsPostLimit()) {
+			$this->respondProduct(false, 'La photo ne peut pas dépasser 5 Mo.', 413);
+			return;
+		}
 		if (!$this->verifyCsrf()) {
 			return;
 		}
 
 		$data = $this->readProductData();
 		if ($data === null) {
-			$this->redirect();
+			$this->respondProduct(false, 'Vérifiez les champs : nom, catégorie, prix et stock sont obligatoires et doivent être valides.', 422);
 			return;
 		}
 
-		Product::create($data);
-		Flash::set('success', 'Le vêtement a été ajouté au catalogue.');
-		$this->redirect();
+		try {
+			$data['image_path'] = ProductImageUpload::store($_FILES['image'] ?? null);
+		} catch (ProductImageUploadException $exception) {
+			$this->respondProduct(false, $exception->getMessage(), $exception->statusCode());
+			return;
+		}
+
+		try {
+			$productId = Product::create($data);
+		} catch (PDOException $exception) {
+			$this->deleteUploadedImage($data['image_path']);
+			error_log('Unable to create product: ' . $exception->getMessage());
+			$this->respondProduct(false, 'Le vêtement n’a pas pu être enregistré. Réessayez.', 500);
+			return;
+		}
+
+		$this->respondProduct(true, 'Le vêtement a été ajouté au catalogue.', 201, ['product_id' => $productId]);
 	}
 
 	public function updateProduct(string $id): void
 	{
 		Auth::requireRole(self::PRODUCT_MANAGERS);
+		if ($this->requestExceedsPostLimit()) {
+			$this->respondProduct(false, 'La photo ne peut pas dépasser 5 Mo.', 413);
+			return;
+		}
 		if (!$this->verifyCsrf()) {
 			return;
 		}
 
 		$productId = $this->readId($id);
-		if ($productId === null || Product::find($productId) === null) {
-			Flash::set('error', 'Ce vêtement n’existe plus.');
-			$this->redirect();
+		$product = $productId === null ? null : Product::find($productId);
+		if ($product === null) {
+			$this->respondProduct(false, 'Ce vêtement n’existe plus.', 404);
 			return;
 		}
 
 		$data = $this->readProductData();
 		if ($data === null) {
-			$this->redirect();
+			$this->respondProduct(false, 'Vérifiez les champs : nom, catégorie, prix et stock sont obligatoires et doivent être valides.', 422);
 			return;
 		}
 
-		Product::update($productId, $data);
-		Flash::set('success', 'Le vêtement a été mis à jour.');
-		$this->redirect();
+		$oldImagePath = $product['image_path'] ?? null;
+		try {
+			$uploadedImagePath = ProductImageUpload::store($_FILES['image'] ?? null);
+		} catch (ProductImageUploadException $exception) {
+			$this->respondProduct(false, $exception->getMessage(), $exception->statusCode());
+			return;
+		}
+		$data['image_path'] = $uploadedImagePath ?? $oldImagePath;
+
+		try {
+			$updated = Product::update($productId, $data);
+		} catch (PDOException $exception) {
+			$this->deleteUploadedImage($uploadedImagePath);
+			error_log('Unable to update product: ' . $exception->getMessage());
+			$this->respondProduct(false, 'Les modifications du vêtement n’ont pas pu être enregistrées. Réessayez.', 500);
+			return;
+		}
+		if (!$updated) {
+			$this->deleteUploadedImage($uploadedImagePath);
+			$this->respondProduct(false, 'Ce vêtement n’existe plus.', 404);
+			return;
+		}
+
+		$message = 'Le vêtement a été mis à jour.';
+		if ($uploadedImagePath !== null && $oldImagePath !== null && $oldImagePath !== $uploadedImagePath) {
+			$message = $this->deleteImageIfUnreferenced($oldImagePath, $message);
+		}
+		$this->respondProduct(true, $message);
 	}
 
 	public function deleteProduct(string $id): void
@@ -90,13 +143,26 @@ class ManagementController
 		}
 
 		$productId = $this->readId($id);
-		if ($productId === null || !Product::softDelete($productId)) {
+		$product = $productId === null ? null : Product::find($productId);
+		if ($product === null || !$this->recordChange(
+			static function () use ($productId): bool {
+				return Product::softDelete($productId);
+			},
+			'product_deleted',
+			'product',
+			$productId,
+			['deletion' => 'logical']
+		)) {
 			Flash::set('error', 'Ce vêtement est introuvable ou déjà supprimé.');
 			$this->redirect();
 			return;
 		}
 
-		Flash::set('success', 'Le vêtement a été retiré du catalogue.');
+		$message = 'Le vêtement a été retiré du catalogue.';
+		if (!empty($product['image_path'])) {
+			$message = $this->deleteImageIfUnreferenced($product['image_path'], $message);
+		}
+		Flash::set('success', $message);
 		$this->redirect();
 	}
 
@@ -116,13 +182,26 @@ class ManagementController
 			$this->redirect();
 			return;
 		}
+		if ($target['role'] === $role) {
+			Flash::set('success', 'Ce compte possède déjà ce rôle.');
+			$this->redirect();
+			return;
+		}
 		if ($target['role'] === 'administrateur' && $role !== 'administrateur' && User::activeAdminCount() <= 1) {
 			Flash::set('error', 'Impossible de retirer le rôle du dernier administrateur actif.');
 			$this->redirect();
 			return;
 		}
 
-		if (!User::updateRole($userId, $role)) {
+		if (!$this->recordChange(
+			static function () use ($userId, $role): bool {
+				return User::updateRole($userId, $role);
+			},
+			'user_role_changed',
+			'user',
+			$userId,
+			['old_role' => $target['role'], 'new_role' => $role]
+		)) {
 			Flash::set('error', 'Impossible de retirer le rôle du dernier administrateur actif.');
 			$this->redirect();
 			return;
@@ -151,7 +230,15 @@ class ManagementController
 			$this->redirect();
 			return;
 		}
-		if (!User::softDelete($userId)) {
+		if (!$this->recordChange(
+			static function () use ($userId): bool {
+				return User::softDelete($userId);
+			},
+			'user_deleted',
+			'user',
+			$userId,
+			['deletion' => 'logical']
+		)) {
 			Flash::set('error', 'Le compte n’a pas pu être supprimé.');
 			$this->redirect();
 			return;
@@ -183,7 +270,6 @@ class ManagementController
 			|| strlen($description) > 2000 || strlen($size) > 30 || strlen($color) > 50
 			|| $price === false || $stock === false
 		) {
-			Flash::set('error', 'Vérifiez les champs : nom, catégorie, prix et stock sont obligatoires et doivent être valides.');
 			return null;
 		}
 
@@ -212,9 +298,97 @@ class ManagementController
 
 		$this->app->response()->status(403);
 		http_response_code(403);
+		if ($this->isAjax()) {
+			$this->app->json(['success' => false, 'message' => 'Votre session a expiré. Veuillez réessayer.'], 403);
+			return false;
+		}
 		header('Content-Type: text/plain; charset=UTF-8');
 		echo 'Votre session a expiré. Veuillez réessayer.';
 		return false;
+	}
+
+	private function recordChange(
+		callable $change,
+		string $action,
+		string $entityType,
+		int $entityId,
+		array $details
+	): bool {
+		$user = Auth::user();
+		$db = Flight::db();
+		$db->beginTransaction();
+		try {
+			if (!$change()) {
+				$db->rollBack();
+				return false;
+			}
+			AuditLog::record($action, (int) $user['id'], $entityType, $entityId, $details);
+			$db->commit();
+			return true;
+		} catch (Throwable $exception) {
+			if ($db->inTransaction()) {
+				$db->rollBack();
+			}
+			throw $exception;
+		}
+	}
+
+	private function respondProduct(bool $success, string $message, int $status = 200, array $data = []): void
+	{
+		if ($this->isAjax()) {
+			$this->app->json(array_merge(['success' => $success, 'message' => $message], $data), $status);
+			return;
+		}
+
+		Flash::set($success ? 'success' : 'error', $message);
+		$this->redirect();
+	}
+
+	private function isAjax(): bool
+	{
+		return strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
+	}
+
+	private function requestExceedsPostLimit(): bool
+	{
+		$contentLength = filter_var($_SERVER['CONTENT_LENGTH'] ?? null, FILTER_VALIDATE_INT);
+		if ($contentLength === false || $contentLength < 1 || $_POST !== [] || $_FILES !== []) {
+			return false;
+		}
+
+		$postLimit = trim((string) ini_get('post_max_size'));
+		if (!preg_match('/\A(\d+)\s*([KMG]?)\z/i', $postLimit, $parts)) {
+			return false;
+		}
+
+		$multiplier = match (strtoupper($parts[2])) {
+			'G' => 1024 * 1024 * 1024,
+			'M' => 1024 * 1024,
+			'K' => 1024,
+			default => 1,
+		};
+
+		return $contentLength > (int) $parts[1] * $multiplier;
+	}
+
+	private function deleteUploadedImage(?string $imagePath): void
+	{
+		if ($imagePath !== null && !ProductImageUpload::delete($imagePath)) {
+			error_log('Unable to remove an unreferenced uploaded product image: ' . $imagePath);
+		}
+	}
+
+	private function deleteImageIfUnreferenced(string $imagePath, string $successMessage): string
+	{
+		if (Product::imagePathIsReferenced($imagePath)) {
+			return $successMessage;
+		}
+		if (!ProductImageUpload::delete($imagePath)) {
+			error_log('Unable to remove product image: ' . $imagePath);
+			return $successMessage . ' La photo précédente n’a pas pu être supprimée.';
+		}
+
+		return $successMessage;
 	}
 
 	private function redirect(): void

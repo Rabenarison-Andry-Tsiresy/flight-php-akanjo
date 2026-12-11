@@ -4,6 +4,7 @@ namespace App\Models;
 
 use app\models\Customer;
 use Flight;
+use PDO;
 
 class Order
 {
@@ -13,6 +14,12 @@ class Order
         'payee' => 'Payée',
         'livree' => 'Livrée',
         'annulee' => 'Annulée',
+    ];
+    private const ALLOWED_STATUS_TRANSITIONS = [
+        'en_attente' => ['payee', 'annulee'],
+        'payee' => ['livree'],
+        'livree' => [],
+        'annulee' => [],
     ];
 
     public static function paginate(int $page, int $perPage, ?string $status = null, ?int $customerId = null): array
@@ -191,6 +198,7 @@ class Order
                  VALUES (?, ?, ?, ?, ?, ?, 0)'
             )->execute([$customerId, $userId, 'en_attente', $phone, $address, 'a_la_livraison']);
             $orderId = (int) $db->lastInsertId();
+            self::recordStatusHistory($db, $orderId, null, 'en_attente', $userId);
 
             $findProduct = $db->prepare('SELECT id, name, price, stock FROM products WHERE id = ? AND deleted_at IS NULL');
             $insertLine  = $db->prepare('INSERT INTO order_lines (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
@@ -231,26 +239,54 @@ class Order
         }
     }
 
-    public static function updateStatus(int $id, string $status): void
+    public static function updateStatus(int $id, string $status, ?int $actorUserId = null): void
     {
         if (!in_array($status, self::STATUSES, true)) {
             throw new \InvalidArgumentException('Statut invalide.');
         }
-        Flight::db()->prepare('UPDATE orders SET status = ? WHERE id = ?')->execute([$status, $id]);
+
+        if ($status === 'annulee') {
+            if (self::cancelOrder($id, null, false, $actorUserId) !== true) {
+                throw new \DomainException('Cette commande ne peut pas être annulée.');
+            }
+            return;
+        }
+
+        $db = Flight::db();
+        $db->beginTransaction();
+        try {
+            self::transitionStatus($db, $id, $status, $actorUserId);
+            $db->commit();
+        } catch (\Throwable $exception) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $exception;
+        }
+    }
+
+    public static function statusHistoryForOrder(int $orderId): array
+    {
+        $stmt = Flight::db()->prepare(
+            'SELECT old_status, new_status, changed_by_user_id, changed_at
+             FROM order_status_history WHERE order_id = ? ORDER BY id'
+        );
+        $stmt->execute([$orderId]);
+        return $stmt->fetchAll();
     }
 
     // Annule une commande et remet les produits en stock (transaction)
     public static function cancel(int $id): void
     {
-        self::cancelOrder($id, null, false);
+        self::cancelOrder($id, null, false, null);
     }
 
     public static function cancelForUser(int $id, int $userId): ?bool
     {
-        return self::cancelOrder($id, $userId, true);
+        return self::cancelOrder($id, $userId, true, $userId);
     }
 
-    private static function cancelOrder(int $id, ?int $userId, bool $pendingOnly): ?bool
+    private static function cancelOrder(int $id, ?int $userId, bool $pendingOnly, ?int $actorUserId): ?bool
     {
         $db = Flight::db();
         $db->beginTransaction();
@@ -260,23 +296,6 @@ class Order
             if ($userId !== null) {
                 $conditions .= ' AND user_id = ?';
                 $params[] = $userId;
-            }
-
-            $statusCondition = $pendingOnly
-                ? " AND status = 'en_attente'"
-                : " AND status != 'annulee'";
-            $update = $db->prepare("UPDATE orders SET status = 'annulee' WHERE $conditions$statusCondition");
-            $update->execute($params);
-
-            if ($update->rowCount() === 1) {
-                $lines = $db->prepare('SELECT product_id, quantity FROM order_lines WHERE order_id = ?');
-                $lines->execute([$id]);
-                $restock = $db->prepare('UPDATE products SET stock = stock + ? WHERE id = ?');
-                foreach ($lines->fetchAll() as $line) {
-                    $restock->execute([$line['quantity'], $line['product_id']]);
-                }
-                $db->commit();
-                return true;
             }
 
             $order = $db->prepare("SELECT status FROM orders WHERE $conditions");
@@ -290,16 +309,74 @@ class Order
                 $db->commit();
                 return false;
             }
-            if ($pendingOnly) {
+            if ($pendingOnly && $current['status'] !== 'en_attente') {
                 throw new \DomainException('Seules les commandes en attente peuvent être annulées.');
             }
+            if (!self::canTransition($current['status'], 'annulee')) {
+                throw new \DomainException('Cette commande ne peut pas être annulée.');
+            }
 
-            throw new \DomainException('Cette commande ne peut pas être annulée.');
+            $update = $db->prepare(
+                "UPDATE orders SET status = 'annulee' WHERE $conditions AND status = ?"
+            );
+            $update->execute(array_merge($params, [$current['status']]));
+            if ($update->rowCount() !== 1) {
+                throw new \DomainException('Le statut de cette commande a changé. Actualisez la page et réessayez.');
+            }
+            self::recordStatusHistory($db, $id, $current['status'], 'annulee', $actorUserId);
+
+            $lines = $db->prepare('SELECT product_id, quantity FROM order_lines WHERE order_id = ?');
+            $lines->execute([$id]);
+            $restock = $db->prepare('UPDATE products SET stock = stock + ? WHERE id = ?');
+            foreach ($lines->fetchAll() as $line) {
+                $restock->execute([$line['quantity'], $line['product_id']]);
+            }
+            $db->commit();
+            return true;
         } catch (\Throwable $e) {
             if ($db->inTransaction()) {
                 $db->rollBack();
             }
             throw $e;
         }
+    }
+
+    private static function transitionStatus(PDO $db, int $orderId, string $newStatus, ?int $actorUserId): void
+    {
+        $find = $db->prepare('SELECT status FROM orders WHERE id = ?');
+        $find->execute([$orderId]);
+        $order = $find->fetch();
+        if (!$order) {
+            throw new \DomainException('Cette commande est introuvable.');
+        }
+        if (!self::canTransition($order['status'], $newStatus)) {
+            throw new \DomainException('Cette transition de statut n’est pas autorisée.');
+        }
+
+        $update = $db->prepare('UPDATE orders SET status = ? WHERE id = ? AND status = ?');
+        $update->execute([$newStatus, $orderId, $order['status']]);
+        if ($update->rowCount() !== 1) {
+            throw new \DomainException('Le statut de cette commande a changé. Actualisez la page et réessayez.');
+        }
+        self::recordStatusHistory($db, $orderId, $order['status'], $newStatus, $actorUserId);
+    }
+
+    private static function canTransition(string $oldStatus, string $newStatus): bool
+    {
+        return in_array($newStatus, self::ALLOWED_STATUS_TRANSITIONS[$oldStatus] ?? [], true);
+    }
+
+    private static function recordStatusHistory(
+        PDO $db,
+        int $orderId,
+        ?string $oldStatus,
+        string $newStatus,
+        ?int $actorUserId
+    ): void {
+        $stmt = $db->prepare(
+            'INSERT INTO order_status_history (order_id, old_status, new_status, changed_by_user_id)
+             VALUES (?, ?, ?, ?)'
+        );
+        $stmt->execute([$orderId, $oldStatus, $newStatus, $actorUserId]);
     }
 }

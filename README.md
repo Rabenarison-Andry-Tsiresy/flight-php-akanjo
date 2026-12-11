@@ -22,6 +22,16 @@ Le catalogue reste public. Les fiches produit (`/produits/{id}`) et l'ajout au p
 
 La page `/profile`, réservée aux utilisateurs connectés, affiche les informations du compte et permet de modifier le nom. La mise à jour utilise une requête XHR vers `POST /api/profile`, avec validation serveur et protection CSRF. Une nouvelle adresse e-mail reste en attente jusqu’à sa confirmation; l’adresse actuelle reste active entre-temps. Le lien de vérification peut être renvoyé depuis `/email/verification/resend`.
 
+## Photos des articles
+
+Les vendeurs et administrateurs peuvent ajouter ou remplacer la photo d’un article depuis `/gestion`. Les fichiers JPG, JPEG, PNG et WEBP sont vérifiés côté serveur (type MIME réel et extension) et limités à 5 Mo. Les formulaires utilisent XHR/FormData avec aperçu avant enregistrement; une modification sans nouveau fichier conserve la photo existante.
+
+Les images générées sont stockées dans `public/uploads/products/` avec des noms aléatoires, et leur chemin est enregistré dans `products.image_path`. Le dossier `public/uploads/.htaccess` désactive l’indexation et bloque l’accès aux extensions de script. Les suppressions et remplacements ne retirent un fichier que lorsque l’écriture en base a réussi et qu’aucun autre article ne le référence. Les vues utilisent un visuel de remplacement si la photo manque ou ne peut pas être chargée.
+
+La migration SQLite ajoute automatiquement `image_path` aux bases existantes. Les commandes `composer start` et Docker configurent PHP pour accepter jusqu’à 5 Mo par fichier (6 Mo par requête). Le montage local `.:/var/www` de Docker conserve `public/uploads/products/` après un redémarrage du conteneur; en production, monter ce dossier sur un stockage persistant et l’inclure dans les sauvegardes.
+
+Les tests ciblés se lancent avec `php tests/product_images.php`.
+
 ## Sécurité du compte
 
 `/forgot-password` lance la réinitialisation du mot de passe. Les jetons aléatoires sont stockés sous forme de SHA-256, expirent après une heure et sont invalidés après utilisation. Les réponses aux demandes de réinitialisation ne révèlent pas si l’adresse existe. Les demandes de réinitialisation et de vérification sont limitées à trois par adresse/IP par heure; les confirmations sont limitées à dix par IP par heure.
@@ -40,6 +50,16 @@ La page `/cart` permet d’ajouter, retirer et modifier les quantités de produi
 ## Commandes
 
 La page `/checkout`, réservée aux utilisateurs connectés, affiche le récapitulatif du panier et les informations du client. Elle permet de saisir ou de réutiliser le téléphone et l’adresse de livraison; le paiement est fixé à la livraison. `POST /api/checkout` valide les données avec CSRF, revérifie les prix et le stock côté serveur, puis enregistre la commande et décrémente le stock dans une transaction. La confirmation est accessible uniquement au compte propriétaire et le panier local est vidé après réussite. La page `/orders` affiche l’historique, les détails et les statuts du compte connecté. Une commande peut être annulée tant qu’elle est en attente; le stock est alors rétabli dans la même transaction. Les changements de schéma SQLite sont appliqués automatiquement au démarrage de l’application.
+
+## Traçabilité
+
+La page `/admin/journal`, réservée aux administrateurs, permet de consulter et filtrer les connexions échouées, suppressions de produits et de comptes, suppressions définitives de catégories et changements de rôle. Les événements sensibles sont enregistrés avec leur date, l’identifiant de l’auteur lorsqu’il est connu, l’entité concernée et des métadonnées limitées. Les mots de passe, adresses e-mail et autres données de formulaire ne sont pas conservés. La migration de la table `audit_logs` est appliquée automatiquement au démarrage.
+
+Les tests ciblés du journal et de sa migration se lancent avec `php tests/audit_log_test.php`.
+
+L’historique de statut des commandes est conservé dans `order_status_history`, avec les statuts précédent et nouveau, la date et l’identifiant de l’acteur lorsqu’il est connu. Une commande suit les transitions `en_attente` → `payee` → `livree`; une commande en attente peut également être annulée. Les commandes annulées ou livrées ne peuvent pas changer à nouveau de statut. Le journal est créé automatiquement dans la transaction de la commande et son historique est visible depuis ses détails. Le suivi commence avec cette version; les changements antérieurs ne sont pas reconstruits. La migration de la table est appliquée automatiquement au démarrage.
+
+Les tests ciblés des transitions et de l’historique des commandes se lancent avec `php tests/order_status_history_test.php`.
 
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
 
