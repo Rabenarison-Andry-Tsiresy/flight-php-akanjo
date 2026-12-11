@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\User;
 use app\models\PasswordReset;
 use app\models\EmailVerification;
+use app\models\UserPreference;
 use app\Helpers\AuthEmail;
 use app\Helpers\AuthRateLimiter;
 use app\Helpers\Auth;
@@ -64,6 +65,7 @@ class AuthController
 			'email' => $user['email'],
 			'role' => $user['role'],
 		];
+		$_SESSION['preferences'] = UserPreference::getOrCreate((int) $user['id']);
 		Flash::set('success', 'Connexion réussie.');
 		$this->app->redirect('/');
 	}

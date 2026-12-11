@@ -99,4 +99,33 @@ class User
             'SELECT id, name, email, role, created_at FROM users WHERE deleted_at IS NULL ORDER BY name'
         )->fetchAll();
     }
+
+    public static function paginate(int $page, int $perPage, string $search = ''): array
+    {
+        $db = Flight::db();
+        $like = '%' . $search . '%';
+        $count = $db->prepare(
+            'SELECT COUNT(*) FROM users
+             WHERE deleted_at IS NULL AND (name LIKE ? OR email LIKE ? OR role LIKE ?)'
+        );
+        $count->execute([$like, $like, $like]);
+        $total = (int) $count->fetchColumn();
+
+        $perPage = max(1, min(100, $perPage));
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $pages);
+        $stmt = $db->prepare(
+            'SELECT id, name, email, role, created_at FROM users
+             WHERE deleted_at IS NULL AND (name LIKE ? OR email LIKE ? OR role LIKE ?)
+             ORDER BY name, id LIMIT ? OFFSET ?'
+        );
+        $stmt->execute([$like, $like, $like, $perPage, ($page - 1) * $perPage]);
+
+        return [
+            'items' => $stmt->fetchAll(),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+        ];
+    }
 }

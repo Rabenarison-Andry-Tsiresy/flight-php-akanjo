@@ -26,12 +26,15 @@
 					<option value="user_deleted" <?= $filters['action'] === 'user_deleted' ? 'selected' : '' ?>>Suppression logique d’un compte</option>
 					<option value="user_role_changed" <?= $filters['action'] === 'user_role_changed' ? 'selected' : '' ?>>Changement de rôle</option>
 					<option value="category_deleted" <?= $filters['action'] === 'category_deleted' ? 'selected' : '' ?>>Suppression définitive d’une catégorie</option>
+					<option value="entity_restored" <?= $filters['action'] === 'entity_restored' ? 'selected' : '' ?>>Restauration d’un élément</option>
+					<option value="entity_permanently_deleted" <?= $filters['action'] === 'entity_permanently_deleted' ? 'selected' : '' ?>>Suppression définitive d’un élément</option>
 				</select>
 				<label for="filter-entity">Type d’entité</label>
 				<select id="filter-entity" name="entity_type">
 					<option value="">Toutes les entités</option>
 					<option value="user" <?= $filters['entity_type'] === 'user' ? 'selected' : '' ?>>Compte</option>
 					<option value="product" <?= $filters['entity_type'] === 'product' ? 'selected' : '' ?>>Produit</option>
+					<option value="customer" <?= $filters['entity_type'] === 'customer' ? 'selected' : '' ?>>Client</option>
 					<option value="category" <?= $filters['entity_type'] === 'category' ? 'selected' : '' ?>>Catégorie</option>
 				</select>
 				<div class="management-fields">
@@ -59,8 +62,10 @@
 							'user_deleted' => 'Suppression logique d’un compte',
 							'user_role_changed' => 'Changement de rôle',
 							'category_deleted' => 'Suppression définitive d’une catégorie',
+							'entity_restored' => 'Restauration d’un élément',
+							'entity_permanently_deleted' => 'Suppression définitive d’un élément',
 						];
-						$entityLabels = ['user' => 'Compte', 'product' => 'Produit', 'category' => 'Catégorie'];
+						$entityLabels = ['user' => 'Compte', 'product' => 'Produit', 'customer' => 'Client', 'category' => 'Catégorie'];
 						$details = json_decode($entry['details'], true);
 						?>
 						<article class="management-card">
@@ -80,7 +85,7 @@
 									<?php elseif (isset($details['old_role'], $details['new_role'])): ?>
 										Rôle : <?= htmlspecialchars($details['old_role'], ENT_QUOTES, 'UTF-8') ?> → <?= htmlspecialchars($details['new_role'], ENT_QUOTES, 'UTF-8') ?>
 									<?php elseif (isset($details['deletion'])): ?>
-										Type : <?= $details['deletion'] === 'permanent' ? 'définitive' : 'logique' ?>
+										Type : <?= $details['deletion'] === 'permanent' ? 'définitive' : ($details['deletion'] === 'restored' ? 'restaurée' : 'logique') ?>
 									<?php endif; ?>
 								</p>
 							<?php endif; ?>

@@ -15,9 +15,11 @@ class Category
     public static function allWithCount(): array
     {
         return Flight::db()->query(
-            'SELECT c.*, COUNT(p.id) AS product_count
+            'SELECT c.*,
+                    COUNT(CASE WHEN p.deleted_at IS NULL THEN p.id END) AS product_count,
+                    COUNT(p.id) AS associated_product_count
              FROM categories c
-             LEFT JOIN products p ON p.category_id = c.id AND p.deleted_at IS NULL
+             LEFT JOIN products p ON p.category_id = c.id
              GROUP BY c.id ORDER BY c.name'
         )->fetchAll();
     }

@@ -121,6 +121,50 @@ class DatabaseMigrations
 				throw $exception;
 			}
 		}
+
+		$version = (int) $db->query('PRAGMA user_version')->fetchColumn();
+		if ($version < 7 || !self::auditLogSchemaSupportsTrash($db)) {
+			$foreignKeysEnabled = (int) $db->query('PRAGMA foreign_keys')->fetchColumn() === 1;
+			$db->exec('PRAGMA foreign_keys = OFF');
+			try {
+				$db->beginTransaction();
+				try {
+					self::migrateAuditLogSchemaForTrash($db);
+					if ($version < 7) {
+						$db->exec('PRAGMA user_version = 7');
+					}
+					$db->commit();
+				} catch (Throwable $exception) {
+					if ($db->inTransaction()) {
+						$db->rollBack();
+					}
+					throw $exception;
+				}
+			} finally {
+				$db->exec('PRAGMA foreign_keys = ' . ($foreignKeysEnabled ? 'ON' : 'OFF'));
+			}
+
+			if ($db->query('PRAGMA foreign_key_check')->fetch()) {
+				throw new \RuntimeException('Trash migration left invalid foreign-key references.');
+			}
+		}
+
+		$version = (int) $db->query('PRAGMA user_version')->fetchColumn();
+		if ($version < 8) {
+			$db->beginTransaction();
+			try {
+				self::createUserPreferenceSchema($db);
+				$db->exec('PRAGMA user_version = 8');
+				$db->commit();
+			} catch (Throwable $exception) {
+				if ($db->inTransaction()) {
+					$db->rollBack();
+				}
+				throw $exception;
+			}
+		} else {
+			self::createUserPreferenceSchema($db);
+		}
 	}
 
 	private static function migrateUserRoles(PDO $db): void
@@ -181,6 +225,49 @@ class DatabaseMigrations
 		$db->exec('CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at DESC)');
 		$db->exec('CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs(action)');
 		$db->exec('CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id)');
+	}
+
+	private static function migrateAuditLogSchemaForTrash(PDO $db): void
+	{
+		$db->exec(
+			"CREATE TABLE audit_logs_v7 (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+				action TEXT NOT NULL CHECK (action IN (
+					'login_failed',
+					'product_deleted',
+					'user_deleted',
+					'user_role_changed',
+					'category_deleted',
+					'entity_restored',
+					'entity_permanently_deleted'
+				)),
+				entity_type TEXT NOT NULL CHECK (entity_type IN ('user', 'product', 'customer', 'category')),
+				entity_id INTEGER,
+				details TEXT NOT NULL DEFAULT '{}',
+				created_at TEXT NOT NULL DEFAULT (datetime('now'))
+			)"
+		);
+		$db->exec(
+			'INSERT INTO audit_logs_v7 (id, actor_id, action, entity_type, entity_id, details, created_at)
+			 SELECT id, actor_id, action, entity_type, entity_id, details, created_at FROM audit_logs'
+		);
+		$db->exec('DROP TABLE audit_logs');
+		$db->exec('ALTER TABLE audit_logs_v7 RENAME TO audit_logs');
+		$db->exec('CREATE INDEX idx_audit_logs_created_at ON audit_logs(created_at DESC)');
+		$db->exec('CREATE INDEX idx_audit_logs_action ON audit_logs(action)');
+		$db->exec('CREATE INDEX idx_audit_logs_entity ON audit_logs(entity_type, entity_id)');
+	}
+
+	private static function auditLogSchemaSupportsTrash(PDO $db): bool
+	{
+		$schema = $db->query(
+			"SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'audit_logs'"
+		)->fetchColumn();
+
+		return is_string($schema)
+			&& strpos($schema, 'entity_restored') !== false
+			&& strpos($schema, "'customer'") !== false;
 	}
 
 	private static function createPasswordResetSchema(PDO $db): void
@@ -249,5 +336,17 @@ class DatabaseMigrations
 	private static function addProductImageColumn(PDO $db): void
 	{
 		self::addColumn($db, 'products', 'image_path', 'TEXT');
+	}
+
+	private static function createUserPreferenceSchema(PDO $db): void
+	{
+		$db->exec(
+			"CREATE TABLE IF NOT EXISTS user_preferences (
+				user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+				language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+				notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1)),
+				updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+			)"
+		);
 	}
 }

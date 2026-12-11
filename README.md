@@ -22,6 +22,10 @@ Le catalogue reste public. Les fiches produit (`/produits/{id}`) et l'ajout au p
 
 La page `/profile`, réservée aux utilisateurs connectés, affiche les informations du compte et permet de modifier le nom. La mise à jour utilise une requête XHR vers `POST /api/profile`, avec validation serveur et protection CSRF. Une nouvelle adresse e-mail reste en attente jusqu’à sa confirmation; l’adresse actuelle reste active entre-temps. Le lien de vérification peut être renvoyé depuis `/email/verification/resend`.
 
+Les préférences de langue (français ou anglais) et de notifications sont enregistrées dans `user_preferences`, chargées à chaque connexion et disponibles après reconnexion depuis un autre navigateur. Le choix de langue traduit la navigation et les principaux libellés de la page profil.
+
+Le test simple des préférences se lance avec `php tests/user_preferences_test.php`.
+
 ## Photos des articles
 
 Les vendeurs et administrateurs peuvent ajouter ou remplacer la photo d’un article depuis `/gestion`. Les fichiers JPG, JPEG, PNG et WEBP sont vérifiés côté serveur (type MIME réel et extension) et limités à 5 Mo. Les formulaires utilisent XHR/FormData avec aperçu avant enregistrement; une modification sans nouveau fichier conserve la photo existante.
@@ -56,6 +60,8 @@ La page `/checkout`, réservée aux utilisateurs connectés, affiche le récapit
 La page `/admin/journal`, réservée aux administrateurs, permet de consulter et filtrer les connexions échouées, suppressions de produits et de comptes, suppressions définitives de catégories et changements de rôle. Les événements sensibles sont enregistrés avec leur date, l’identifiant de l’auteur lorsqu’il est connu, l’entité concernée et des métadonnées limitées. Les mots de passe, adresses e-mail et autres données de formulaire ne sont pas conservés. La migration de la table `audit_logs` est appliquée automatiquement au démarrage.
 
 Les tests ciblés du journal et de sa migration se lancent avec `php tests/audit_log_test.php`.
+
+La page `/admin/corbeille`, réservée aux administrateurs, liste les produits, comptes et clients supprimés logiquement avec leur date, et permet de les restaurer ou de les supprimer définitivement. La corbeille n’est pas purgée automatiquement : les éléments y restent tant qu’un administrateur ne les restaure ou ne les supprime. Une restauration ne modifie pas les données liées; la photo d’un produit est conservée. Une suppression définitive est refusée si l’élément est encore référencé par une commande. Les restaurations et suppressions définitives sont inscrites dans le journal d’audit. Le test simple du module se lance avec `php tests/trash_test.php`.
 
 L’historique de statut des commandes est conservé dans `order_status_history`, avec les statuts précédent et nouveau, la date et l’identifiant de l’acteur lorsqu’il est connu. Une commande suit les transitions `en_attente` → `payee` → `livree`; une commande en attente peut également être annulée. Les commandes annulées ou livrées ne peuvent pas changer à nouveau de statut. Le journal est créé automatiquement dans la transaction de la commande et son historique est visible depuis ses détails. Le suivi commence avec cette version; les changements antérieurs ne sont pas reconstruits. La migration de la table est appliquée automatiquement au démarrage.
 
