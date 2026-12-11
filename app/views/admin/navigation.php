@@ -10,6 +10,7 @@
 		<p class="admin-nav-label">ADMINISTRATION</p>
 		<a href="/admin/comptes" <?= $activePage === 'accounts' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">♧</span> Comptes</a>
 		<a href="/admin/journal"><span aria-hidden="true">◷</span> Journal d’audit</a>
+		<a href="/admin/corbeille"><span aria-hidden="true">□</span> Corbeille</a>
 		<a href="/profile"><span aria-hidden="true">⚙</span> Préférences</a>
 	</nav>
 	<form class="admin-logout" method="post" action="/logout">
