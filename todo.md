@@ -204,3 +204,123 @@
 - Chaque fonctionnalité est testée avant intégration.
 - Les Pull Requests sont relues par l'autre personne.
 - Les deux membres doivent comprendre et savoir expliquer les deux modules.
+
+---
+
+# RÉPARTITION DES TÂCHES — NIVEAU 3, PARTIE 2
+
+## PERSONNE 1 — Corbeille et préférences utilisateur
+
+### Module A : Corbeille et restauration
+- [ ] Créer la page de consultation de la corbeille.
+- [ ] Afficher les éléments supprimés à partir de deleted_at.
+- [ ] Ajouter un filtre par type d'élément.
+- [ ] Ajouter une fonctionnalité de restauration.
+- [ ] Ajouter la suppression définitive réservée à l'administrateur.
+- [ ] Enregistrer les restaurations dans le journal des actions.
+- [ ] Enregistrer les suppressions définitives dans le journal.
+- [ ] Définir le comportement des données liées lors d'une restauration.
+- [ ] Définir si la corbeille doit être vidée automatiquement après un délai.
+
+### Module B : Préférences utilisateur
+- [ ] Créer la table UserPreference dans SQLite.
+- [ ] Associer chaque préférence à un utilisateur.
+- [ ] Ajouter le choix de langue (au moins deux langues).
+- [ ] Traduire les principaux libellés de l'application.
+- [ ] Ajouter l'activation/désactivation des notifications.
+- [ ] Enregistrer les préférences côté serveur.
+- [ ] Charger les préférences à la connexion.
+- [ ] Vérifier leur conservation après déconnexion et reconnexion.
+- [ ] Vérifier leur récupération depuis un autre navigateur.
+
+### Tests de la personne 1
+- [ ] Restaurer un élément supprimé.
+- [ ] Vérifier les droits de suppression définitive.
+- [ ] Vérifier la présence des actions dans le journal.
+- [ ] Changer la langue et vérifier les traductions.
+- [ ] Modifier les notifications et vérifier leur persistance.
+
+---
+
+## PERSONNE 2 — Alertes et gestion de la connexion
+
+### Module A : Alertes du tableau de bord
+- [x] Définir le seuil de stock bas.
+- [x] Définir le critère d'une commande en retard.
+- [x] Créer les requêtes SQL nécessaires aux alertes.
+- [x] Calculer les alertes côté base de données.
+- [x] Afficher une alerte de stock bas.
+- [x] Afficher une alerte de commande en retard.
+- [x] Ajouter un texte et une icône pour chaque alerte.
+- [x] Ajouter un lien vers la liste filtrée correspondante.
+- [x] Vérifier que les alertes se mettent à jour après modification des données.
+
+### Module B : Gestion de la perte de connexion
+- [x] Détecter l'état en ligne/hors ligne du navigateur.
+- [x] Afficher un message clair en cas d'échec réseau.
+- [x] Conserver les données saisies dans les formulaires.
+- [x] Ajouter un bouton pour réessayer l'envoi.
+- [x] Empêcher la création de doublons lors d'un nouvel essai.
+- [x] Gérer les erreurs XHR et les délais d'attente.
+- [x] Afficher un retour clair après une nouvelle tentative.
+
+### Tests de la personne 2
+- [x] Tester une alerte de stock bas.
+- [x] Tester une commande en retard.
+- [x] Vérifier les liens vers les listes filtrées.
+- [x] Simuler une coupure réseau pendant un formulaire.
+- [x] Vérifier que les données saisies sont conservées.
+- [x] Vérifier qu'un nouvel essai ne crée pas de doublon.
+
+---
+
+## TRAVAIL COMMUN — Qualité et livraison
+
+### Intégration
+- [ ] Fusionner les branches après revue du code.
+- [ ] Vérifier la compatibilité des modules.
+- [ ] Vérifier les droits d'accès sur chaque nouvelle route.
+- [ ] Mettre à jour schema.sql et seed.sql.
+- [ ] Recréer la base SQLite à partir des scripts.
+- [ ] Vérifier qu'aucun secret n'est présent dans Git.
+
+### Contrôle qualité
+- [ ] Tester les parcours principaux sur ordinateur.
+- [ ] Tester les parcours principaux sur téléphone.
+- [ ] Vérifier les erreurs et les cas limites.
+- [ ] Documenter les fonctionnalités non terminées.
+- [ ] Corriger les bugs bloquants.
+
+### Démonstration finale
+- [ ] Réinitialiser un mot de passe.
+- [ ] Vérifier une adresse e-mail.
+- [ ] Changer le statut d'une commande et consulter son historique.
+- [ ] Supprimer un élément, le restaurer depuis la corbeille.
+- [ ] Montrer une alerte de stock bas.
+- [ ] Changer la langue et vérifier sa persistance.
+- [ ] Consulter le journal en tant qu'administrateur.
+- [ ] Simuler une perte de connexion pendant un envoi.
+- [ ] Mettre à jour le README.
+- [ ] Préparer les comptes de démonstration.
+- [ ] Préparer la note de recherche et les sources.
+- [ ] Préparer le scénario de démonstration.
+
+### Documentation du binôme
+- [ ] Compléter le journal des séances.
+- [ ] Déclarer les usages de l'IA.
+- [ ] Expliquer une erreur ou une réponse inadaptée de l'IA.
+- [ ] Expliquer une notion apprise grâce à l'IA.
+- [ ] Compléter les contributions de chaque membre.
+- [ ] Rédiger le bilan final du projet.
+- [ ] Ajouter l'adresse du dernier commit.
+
+---
+
+## RÈGLES DE COLLABORATION
+
+- Chaque membre travaille sur sa propre branche Git.
+- Chaque membre réalise le frontend, le backend et les tests de son module.
+- Les modifications communes de la base de données sont discutées avant intégration.
+- Chaque membre relit et teste le travail de l'autre.
+- Aucun module n'est considéré terminé sans test fonctionnel.
+- Le code généré avec l'IA doit être compris, testé et expliqué par les deux membres.

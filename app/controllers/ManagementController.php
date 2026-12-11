@@ -9,7 +9,9 @@ use app\Helpers\ProductImageUpload;
 use app\Helpers\ProductImageUploadException;
 use app\models\AuditLog;
 use app\models\Category;
+use app\models\Order;
 use app\models\Product;
+use app\models\Stats;
 use app\models\User;
 use Flight;
 use flight\Engine;
@@ -41,6 +43,9 @@ class ManagementController
 		$stockFilter = is_string($_GET['stock'] ?? null) && in_array($_GET['stock'], ['low', 'out'], true)
 			? $_GET['stock']
 			: '';
+		if ($stockFilter === '' && (($_GET['stock_bas'] ?? '') === '1')) {
+			$stockFilter = 'low';
+		}
 		$productId = filter_var($_GET['product'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 		$requestedPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 		$page = $requestedPage === false ? 1 : $requestedPage;
@@ -50,6 +55,7 @@ class ManagementController
 			$stockFilter,
 			$productId === false ? null : $productId
 		);
+		$stockOnly = $stockFilter === 'low';
 
 		$this->app->render('management', [
 			'user' => $user,
@@ -57,6 +63,11 @@ class ManagementController
 			'csrfToken' => Csrf::token(),
 			'cspNonce' => $this->app->get('csp_nonce'),
 			'messages' => Flash::all(),
+			'productCreateToken' => bin2hex(random_bytes(16)),
+			'lowStockThreshold' => Product::LOW_STOCK_THRESHOLD,
+			'lowStockCount' => Stats::lowStockCount(Product::LOW_STOCK_THRESHOLD),
+			'overdueDays' => Order::OVERDUE_AFTER_DAYS,
+			'overdueOrderCount' => Stats::overdueOrderCount(Order::OVERDUE_AFTER_DAYS),
 			'categories' => Category::all(),
 			'products' => $products['items'],
 			'productTotal' => $products['total'],
@@ -64,6 +75,7 @@ class ManagementController
 			'productPages' => $products['pages'],
 			'stockFilter' => $stockFilter,
 			'productFilter' => $productId === false ? '' : (string) $productId,
+			'stockOnly' => $stockOnly,
 		]);
 	}
 
@@ -87,6 +99,19 @@ class ManagementController
 		]);
 	}
 
+	public function overdueOrders(): void
+	{
+		Auth::requireRole(self::PRODUCT_MANAGERS);
+
+		$this->app->render('overdue-orders', [
+			'user' => Auth::user(),
+			'csrfToken' => Csrf::token(),
+			'cspNonce' => $this->app->get('csp_nonce'),
+			'orders' => Order::overduePending(),
+			'overdueDays' => Order::OVERDUE_AFTER_DAYS,
+		]);
+	}
+
 	public function createProduct(): void
 	{
 		Auth::requireRole(self::PRODUCT_MANAGERS);
@@ -98,9 +123,34 @@ class ManagementController
 			return;
 		}
 
+		$requestToken = is_string($_POST['request_token'] ?? null) ? $_POST['request_token'] : '';
+		if (!preg_match('/\A[a-f0-9]{32}\z/', $requestToken)) {
+			$this->respondProduct(false, 'Le formulaire a expiré. Actualisez la page et réessayez.', 422);
+			return;
+		}
+
 		$data = $this->readProductData();
 		if ($data === null) {
 			$this->respondProduct(false, 'Vérifiez les champs : nom, catégorie, prix et stock sont obligatoires et doivent être valides.', 422);
+			return;
+		}
+
+		try {
+			$requestFingerprint = $this->productCreateFingerprint($data);
+		} catch (ProductImageUploadException $exception) {
+			$this->respondProduct(false, $exception->getMessage(), $exception->statusCode());
+			return;
+		}
+
+		$completedRequest = $this->findProductCreateRequest($requestToken);
+		if ($completedRequest !== null) {
+			if (!hash_equals($completedRequest['fingerprint'], $requestFingerprint)) {
+				$this->respondProduct(false, 'Ce formulaire a déjà été envoyé avec d’autres données. Actualisez la page avant de réessayer.', 409);
+				return;
+			}
+			$this->respondProduct(true, 'Cette demande avait déjà été enregistrée.', 200, [
+				'product_id' => $completedRequest['product_id'],
+			]);
 			return;
 		}
 
@@ -120,6 +170,7 @@ class ManagementController
 			return;
 		}
 
+		$this->rememberProductCreateRequest($requestToken, $requestFingerprint, $productId);
 		$this->respondProduct(true, 'Le vêtement a été ajouté au catalogue.', 201, ['product_id' => $productId]);
 	}
 
@@ -320,6 +371,71 @@ class ManagementController
 			'price' => $price,
 			'stock' => $stock,
 		];
+	}
+
+	private function productCreateFingerprint(array $data): string
+	{
+		$image = $_FILES['image'] ?? null;
+		$imageFingerprint = '';
+		if (is_array($image) && ($image['error'] ?? null) === UPLOAD_ERR_OK) {
+			$temporaryPath = $image['tmp_name'] ?? null;
+			if (!is_string($temporaryPath) || !is_file($temporaryPath) || !is_readable($temporaryPath)) {
+				throw new ProductImageUploadException('Le fichier envoyé est invalide.', 400);
+			}
+			$imageFingerprint = hash_file('sha256', $temporaryPath);
+			if ($imageFingerprint === false) {
+				throw new ProductImageUploadException('Le fichier envoyé ne peut pas être vérifié.', 500);
+			}
+		}
+
+		return hash('sha256', serialize([$data, $imageFingerprint]));
+	}
+
+	private function findProductCreateRequest(string $requestToken): ?array
+	{
+		$requests = $_SESSION['product_create_requests'] ?? [];
+		if (!is_array($requests)) {
+			$requests = [];
+		}
+
+		$expiresBefore = time() - 86400;
+		foreach ($requests as $token => $request) {
+			if (!is_array($request) || (int) ($request['created_at'] ?? 0) < $expiresBefore) {
+				unset($requests[$token]);
+			}
+		}
+		$_SESSION['product_create_requests'] = $requests;
+
+		$request = $requests[$requestToken] ?? null;
+		if (!is_array($request)
+			|| !is_string($request['fingerprint'] ?? null)
+			|| !is_int($request['product_id'] ?? null)
+		) {
+			return null;
+		}
+
+		return $request;
+	}
+
+	private function rememberProductCreateRequest(string $requestToken, string $fingerprint, int $productId): void
+	{
+		$requests = $_SESSION['product_create_requests'] ?? [];
+		if (!is_array($requests)) {
+			$requests = [];
+		}
+
+		$requests[$requestToken] = [
+			'fingerprint' => $fingerprint,
+			'product_id' => $productId,
+			'created_at' => time(),
+		];
+		uasort($requests, static function (array $left, array $right): int {
+			return (int) $left['created_at'] <=> (int) $right['created_at'];
+		});
+		if (count($requests) > 50) {
+			$requests = array_slice($requests, -50, null, true);
+		}
+		$_SESSION['product_create_requests'] = $requests;
 	}
 
 	private function readId(string $id): ?int

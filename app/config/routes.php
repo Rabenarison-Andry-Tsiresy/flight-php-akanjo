@@ -62,6 +62,7 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/admin/clients', [AdminCustomersController::class, 'index']);
 	$router->get('/admin/clients/@id:[0-9]+', [AdminCustomersController::class, 'show']);
 	$router->get('/gestion', [ManagementController::class, 'show']);
+	$router->get('/gestion/commandes-en-retard', [ManagementController::class, 'overdueOrders']);
 	$router->get('/gestion/produits', [ManagementController::class, 'showProducts']);
 	$router->get('/gestion/categories', [CategoryManagementController::class, 'show']);
 	$router->post('/gestion/categories', [CategoryManagementController::class, 'create']);

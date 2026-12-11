@@ -283,7 +283,13 @@ class Product
     // Produits dont le stock est bas (tableau de bord)
     public static function lowStock(int $threshold = self::LOW_STOCK_THRESHOLD): array
     {
-        $stmt = Flight::db()->prepare('SELECT id, name, size, color, stock FROM products WHERE deleted_at IS NULL AND stock <= ? ORDER BY stock');
+        $stmt = Flight::db()->prepare(
+            'SELECT p.*, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE p.deleted_at IS NULL AND p.stock <= ?
+             ORDER BY p.stock, p.name'
+        );
         $stmt->execute([$threshold]);
         return $stmt->fetchAll();
     }

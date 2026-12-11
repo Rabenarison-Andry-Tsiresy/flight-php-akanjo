@@ -6,6 +6,26 @@ use Flight;
 
 class Stats
 {
+    public static function lowStockCount(int $threshold): int
+    {
+        $stmt = Flight::db()->prepare(
+            'SELECT COUNT(*) FROM products WHERE deleted_at IS NULL AND stock <= ?'
+        );
+        $stmt->execute([$threshold]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public static function overdueOrderCount(int $days): int
+    {
+        $stmt = Flight::db()->prepare(
+            "SELECT COUNT(*) FROM orders
+             WHERE status = 'en_attente'
+               AND created_at <= datetime('now', :cutoff)"
+        );
+        $stmt->execute([':cutoff' => '-' . $days . ' days']);
+        return (int) $stmt->fetchColumn();
+    }
+
     // Chiffre d'affaires du mois courant (commandes payées ou livrées)
     public static function monthlyRevenue(): int
     {

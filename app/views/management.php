@@ -37,6 +37,34 @@
 			<p class="notice <?= htmlspecialchars($message['type'], ENT_QUOTES, 'UTF-8') ?>" role="status"><?= htmlspecialchars($message['message'], ENT_QUOTES, 'UTF-8') ?></p>
 		<?php endforeach; ?>
 
+		<section class="management-section" aria-labelledby="dashboard-alerts-title">
+			<h2 id="dashboard-alerts-title">Alertes du tableau de bord</h2>
+			<div class="dashboard-alerts">
+				<?php if ($lowStockCount > 0): ?>
+					<article class="dashboard-alert">
+						<span class="dashboard-alert-icon" aria-hidden="true">!</span>
+						<div>
+							<h3>Stock bas</h3>
+							<p><?= (int) $lowStockCount ?> produit<?= $lowStockCount > 1 ? 's' : '' ?> avec un stock inférieur ou égal à <?= (int) $lowStockThreshold ?>.</p>
+							<a href="/gestion?stock_bas=1#products-title">Voir les produits concernés</a>
+						</div>
+					</article>
+				<?php endif; ?>
+				<?php if ($overdueOrderCount > 0): ?>
+					<article class="dashboard-alert">
+						<span class="dashboard-alert-icon" aria-hidden="true">!</span>
+						<div>
+							<h3>Commandes en retard</h3>
+							<p><?= (int) $overdueOrderCount ?> commande<?= $overdueOrderCount > 1 ? 's' : '' ?> en attente depuis au moins <?= (int) $overdueDays ?> jours.</p>
+							<a href="/gestion/commandes-en-retard">Voir les commandes concernées</a>
+						</div>
+					</article>
+				<?php endif; ?>
+				<?php if ($lowStockCount === 0 && $overdueOrderCount === 0): ?>
+					<p class="empty-note">Aucune alerte à traiter actuellement.</p>
+				<?php endif; ?>
+			</div>
+		</section>
 		<form class="admin-filter-form product-management-filter" method="get" action="/gestion/produits">
 			<label for="product-stock-filter">Stock</label>
 			<select id="product-stock-filter" name="stock">
@@ -54,6 +82,7 @@
 			<h2 id="create-product-title">Ajouter un vêtement</h2>
 			<form class="management-form product-image-form" data-product-image-form action="/gestion/produits" method="post" enctype="multipart/form-data">
 				<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+				<input type="hidden" name="request_token" value="<?= htmlspecialchars($productCreateToken, ENT_QUOTES, 'UTF-8') ?>">
 				<label for="new-name">Nom</label>
 				<input id="new-name" name="name" type="text" maxlength="120" required>
 				<label for="new-category">Catégorie</label>
@@ -84,7 +113,10 @@
 		</section>
 
 		<section class="management-section" aria-labelledby="products-title">
-			<h2 id="products-title">Vêtements du catalogue <small>(<?= (int) $productTotal ?>)</small></h2>
+			<h2 id="products-title"><?= $stockOnly ? 'Produits en stock bas' : 'Vêtements du catalogue' ?> <small>(<?= (int) $productTotal ?>)</small></h2>
+			<?php if ($stockOnly): ?>
+				<p class="management-note">Stock inférieur ou égal à <?= (int) $lowStockThreshold ?> unités. <a href="/gestion">Afficher tous les produits</a></p>
+			<?php endif; ?>
 			<?php if (!$products): ?>
 				<p class="empty-note">Aucun vêtement actif.</p>
 			<?php else: ?>
