@@ -30,6 +30,10 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/register', [AuthController::class, 'showRegister']);
 	$router->post('/register', [AuthController::class, 'register']);
 	$router->post('/logout', [AuthController::class, 'logout']);
+	$router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
+	$router->post('/forgot-password', [AuthController::class, 'requestPasswordReset']);
+	$router->get('/reset-password', [AuthController::class, 'showResetPassword']);
+	$router->post('/reset-password', [AuthController::class, 'resetPassword']);
 	$router->get('/profile', [ProfileController::class, 'show']);
 	$router->post('/api/profile', [ProfileController::class, 'update']);
 	$router->get('/cart', [CartController::class, 'show']);
