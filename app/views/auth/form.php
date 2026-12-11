@@ -2,10 +2,15 @@
 $isRegister = $mode === 'register';
 $isForgotPassword = $mode === 'forgot-password';
 $isResetPassword = $mode === 'reset-password';
-$isPasswordForm = $isForgotPassword || $isResetPassword;
+$isVerificationResend = $mode === 'verify-email-resend';
+$isPasswordForm = $isForgotPassword || $isResetPassword || $isVerificationResend;
 $title = $isRegister
 	? 'Créer un compte'
-	: ($isForgotPassword ? 'Mot de passe oublié' : ($isResetPassword ? 'Nouveau mot de passe' : 'Connexion'));
+	: ($isForgotPassword
+		? 'Mot de passe oublié'
+		: ($isResetPassword
+			? 'Nouveau mot de passe'
+			: ($isVerificationResend ? 'Renvoyer le lien de vérification' : 'Connexion')));
 ?>
 <!doctype html>
 <html lang="fr">
@@ -29,7 +34,9 @@ $title = $isRegister
 						? 'Saisissez votre adresse e-mail pour recevoir un lien sécurisé.'
 						: ($isResetPassword
 							? 'Choisissez un nouveau mot de passe d’au moins 8 caractères.'
-							: 'Connectez-vous à votre espace boutique.')) ?>
+							: ($isVerificationResend
+								? 'Saisissez l’adresse e-mail que vous souhaitez vérifier.'
+								: 'Connectez-vous à votre espace boutique.'))) ?>
 			</p>
 
 			<?php foreach ($messages as $message): ?>
@@ -44,7 +51,13 @@ $title = $isRegister
 				<p class="message success" role="status"><?= htmlspecialchars($values['notice'], ENT_QUOTES, 'UTF-8') ?></p>
 			<?php endif; ?>
 
-			<form method="post" action="<?= $isRegister ? '/register' : ($isForgotPassword ? '/forgot-password' : ($isResetPassword ? '/reset-password' : '/login')) ?>">
+			<form method="post" action="<?= $isRegister
+				? '/register'
+				: ($isForgotPassword
+					? '/forgot-password'
+					: ($isResetPassword
+						? '/reset-password'
+						: ($isVerificationResend ? '/email/verification/resend' : '/login'))) ?>">
 				<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 				<?php if ($isResetPassword): ?>
 					<input type="hidden" name="token" value="<?= htmlspecialchars($values['token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
@@ -98,6 +111,7 @@ $title = $isRegister
 				</p>
 				<?php if (!$isRegister): ?>
 					<p class="switch-link"><a href="/forgot-password">Mot de passe oublié ?</a></p>
+					<p class="switch-link"><a href="/email/verification/resend">Renvoyer le lien de vérification</a></p>
 				<?php endif; ?>
 			<?php endif; ?>
 		</section>
