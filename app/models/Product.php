@@ -6,6 +6,8 @@ use Flight;
 
 class Product
 {
+    public const LOW_STOCK_THRESHOLD = 5;
+
     // Colonnes autorisées pour le tri (évite l'injection SQL via ORDER BY)
     private const SORTS = [
         'name'       => 'p.name ASC, p.id ASC',
@@ -190,15 +192,57 @@ class Product
         return $stmt->fetch() ?: null;
     }
 
-    public static function allForManagement(): array
+    public static function paginateForManagement(
+        int $page,
+        int $perPage,
+        string $stockFilter = '',
+        ?int $productId = null
+    ): array
     {
-        return Flight::db()->query(
+        $conditions = ['p.deleted_at IS NULL'];
+        $params = [];
+        if ($stockFilter === 'low') {
+            $conditions[] = 'p.stock <= :stock_threshold';
+            $params[':stock_threshold'] = 5;
+        } elseif ($stockFilter === 'out') {
+            $conditions[] = 'p.stock = 0';
+        }
+        if ($productId !== null) {
+            $conditions[] = 'p.id = :product_id';
+            $params[':product_id'] = $productId;
+        }
+
+        $where = implode(' AND ', $conditions);
+        $count = Flight::db()->prepare(
+            'SELECT COUNT(*) FROM products p WHERE ' . $where
+        );
+        $count->execute($params);
+        $total = (int) $count->fetchColumn();
+        $perPage = max(1, min(50, $perPage));
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $pages);
+
+        $stmt = Flight::db()->prepare(
             'SELECT p.*, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
-             WHERE p.deleted_at IS NULL
-             ORDER BY p.created_at DESC, p.id DESC'
-        )->fetchAll();
+             WHERE ' . $where . '
+             ORDER BY p.created_at DESC, p.id DESC
+             LIMIT :limit OFFSET :offset'
+        );
+        foreach ($params as $name => $value) {
+            $stmt->bindValue($name, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $perPage, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', ($page - 1) * $perPage, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+        ];
     }
 
     public static function create(array $d): int
@@ -237,7 +281,7 @@ class Product
     }
 
     // Produits dont le stock est bas (tableau de bord)
-    public static function lowStock(int $threshold = 5): array
+    public static function lowStock(int $threshold = self::LOW_STOCK_THRESHOLD): array
     {
         $stmt = Flight::db()->prepare('SELECT id, name, size, color, stock FROM products WHERE deleted_at IS NULL AND stock <= ? ORDER BY stock');
         $stmt->execute([$threshold]);

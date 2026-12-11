@@ -927,6 +927,33 @@ h1 em {
 	font-weight: 700;
 }
 
+.management-page .product-management-filter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 9px;
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--paper);
+}
+
+.management-page .product-management-filter label {
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.management-page .product-management-filter input,
+.management-page .product-management-filter select {
+	min-height: 38px;
+	padding: 7px 10px;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: #fff;
+	font: inherit;
+}
+
 .site-footer {
 	display: flex;
 	justify-content: space-between;

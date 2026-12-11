@@ -30,8 +30,26 @@ class ManagementController
 	public function show(): void
 	{
 		Auth::requireRole(self::PRODUCT_MANAGERS);
+		$this->app->redirect('/gestion/produits');
+	}
+
+	public function showProducts(): void
+	{
+		Auth::requireRole(self::PRODUCT_MANAGERS);
 		$user = Auth::user();
 		$isAdmin = $user['role'] === 'administrateur';
+		$stockFilter = is_string($_GET['stock'] ?? null) && in_array($_GET['stock'], ['low', 'out'], true)
+			? $_GET['stock']
+			: '';
+		$productId = filter_var($_GET['product'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		$requestedPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		$page = $requestedPage === false ? 1 : $requestedPage;
+		$products = Product::paginateForManagement(
+			$page,
+			20,
+			$stockFilter,
+			$productId === false ? null : $productId
+		);
 
 		$this->app->render('management', [
 			'user' => $user,
@@ -40,8 +58,32 @@ class ManagementController
 			'cspNonce' => $this->app->get('csp_nonce'),
 			'messages' => Flash::all(),
 			'categories' => Category::all(),
-			'products' => Product::allForManagement(),
-			'users' => $isAdmin ? User::all() : [],
+			'products' => $products['items'],
+			'productTotal' => $products['total'],
+			'productPage' => $products['page'],
+			'productPages' => $products['pages'],
+			'stockFilter' => $stockFilter,
+			'productFilter' => $productId === false ? '' : (string) $productId,
+		]);
+	}
+
+	public function accounts(): void
+	{
+		Auth::requireRole(['administrateur']);
+		$search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 100) : '';
+		$requestedPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		$accounts = User::paginate($requestedPage === false ? 1 : $requestedPage, 25, $search);
+		$this->app->render('admin/accounts', [
+			'user' => Auth::user(),
+			'csrfToken' => Csrf::token(),
+			'cspNonce' => $this->app->get('csp_nonce'),
+			'messages' => Flash::all(),
+			'users' => $accounts['items'],
+			'roles' => User::ROLES,
+			'query' => $search,
+			'page' => $accounts['page'],
+			'totalPages' => $accounts['pages'],
+			'total' => $accounts['total'],
 		]);
 	}
 
@@ -179,17 +221,17 @@ class ManagementController
 		$target = $userId === null ? null : User::find($userId);
 		if ($target === null || $userId === $currentUser['id'] || !in_array($role, User::ROLES, true)) {
 			Flash::set('error', 'La modification du compte est invalide. Votre propre rôle ne peut pas être modifié ici.');
-			$this->redirect();
+			$this->redirectTo('/admin/comptes');
 			return;
 		}
 		if ($target['role'] === $role) {
 			Flash::set('success', 'Ce compte possède déjà ce rôle.');
-			$this->redirect();
+			$this->redirectTo('/admin/comptes');
 			return;
 		}
 		if ($target['role'] === 'administrateur' && $role !== 'administrateur' && User::activeAdminCount() <= 1) {
 			Flash::set('error', 'Impossible de retirer le rôle du dernier administrateur actif.');
-			$this->redirect();
+			$this->redirectTo('/admin/comptes');
 			return;
 		}
 
@@ -203,11 +245,11 @@ class ManagementController
 			['old_role' => $target['role'], 'new_role' => $role]
 		)) {
 			Flash::set('error', 'Impossible de retirer le rôle du dernier administrateur actif.');
-			$this->redirect();
+			$this->redirectTo('/admin/comptes');
 			return;
 		}
 		Flash::set('success', 'Le rôle du compte a été mis à jour.');
-		$this->redirect();
+		$this->redirectTo('/admin/comptes');
 	}
 
 	public function deleteUser(string $id): void
@@ -222,12 +264,12 @@ class ManagementController
 		$target = $userId === null ? null : User::find($userId);
 		if ($target === null || $userId === $currentUser['id']) {
 			Flash::set('error', 'Ce compte est introuvable ou ne peut pas être supprimé.');
-			$this->redirect();
+			$this->redirectTo('/admin/comptes');
 			return;
 		}
 		if ($target['role'] === 'administrateur' && User::activeAdminCount() <= 1) {
 			Flash::set('error', 'Impossible de supprimer le dernier administrateur actif.');
-			$this->redirect();
+			$this->redirectTo('/admin/comptes');
 			return;
 		}
 		if (!$this->recordChange(
@@ -240,12 +282,12 @@ class ManagementController
 			['deletion' => 'logical']
 		)) {
 			Flash::set('error', 'Le compte n’a pas pu être supprimé.');
-			$this->redirect();
+			$this->redirectTo('/admin/comptes');
 			return;
 		}
 
 		Flash::set('success', 'Le compte a été supprimé de la boutique. Son historique de commandes est conservé.');
-		$this->redirect();
+		$this->redirectTo('/admin/comptes');
 	}
 
 	private function readProductData(): ?array
@@ -393,6 +435,11 @@ class ManagementController
 
 	private function redirect(): void
 	{
-		$this->app->redirect('/gestion');
+		$this->redirectTo('/gestion/produits');
+	}
+
+	private function redirectTo(string $path): void
+	{
+		$this->app->redirect($path);
 	}
 }
