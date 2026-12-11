@@ -25,12 +25,12 @@ Flight::register('db', PDO::class, ['sqlite::memory:'], static function (PDO $pd
 $db = Flight::db();
 $db->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
 DatabaseMigrations::apply($db);
-expect((int) $db->query('PRAGMA user_version')->fetchColumn() === 7, 'The merged schema migrations should set version 7.');
+expect((int) $db->query('PRAGMA user_version')->fetchColumn() === 8, 'The merged schema migrations should set version 8.');
 
 $legacyDb = new PDO('sqlite::memory:');
 $legacyDb->exec("CREATE TABLE users (id INTEGER PRIMARY KEY); CREATE TABLE orders (id INTEGER PRIMARY KEY); CREATE TABLE products (id INTEGER PRIMARY KEY); PRAGMA user_version = 2");
 DatabaseMigrations::apply($legacyDb);
-expect((int) $legacyDb->query('PRAGMA user_version')->fetchColumn() === 7, 'An existing version 2 database should migrate to version 7.');
+expect((int) $legacyDb->query('PRAGMA user_version')->fetchColumn() === 8, 'An existing version 2 database should migrate to version 8.');
 expect((bool) $legacyDb->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'audit_logs'")->fetchColumn(), 'The migration should create the audit table for existing databases.');
 
 $forwardDb = new PDO('sqlite::memory:');

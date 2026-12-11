@@ -27,7 +27,7 @@ Flight::register('db', PDO::class, ['sqlite::memory:'], static function (PDO $pd
 $db = Flight::db();
 $db->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
 DatabaseMigrations::apply($db);
-expectTrash((int) $db->query('PRAGMA user_version')->fetchColumn() === 7, 'Trash migration should be applied.');
+expectTrash((int) $db->query('PRAGMA user_version')->fetchColumn() === 8, 'Trash migration should be applied.');
 
 $db->exec("INSERT INTO users (name, email, password_hash, role) VALUES ('Admin', 'admin@trash.test', 'hash', 'administrateur')");
 $adminId = (int) $db->lastInsertId();
