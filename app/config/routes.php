@@ -1,8 +1,12 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\AdminDashboardController;
+use app\controllers\AdminCustomersController;
+use app\controllers\AdminOrdersController;
 use app\controllers\AuditLogController;
 use app\controllers\AuthController;
+use app\controllers\CategoryManagementController;
 use app\controllers\CartController;
 use app\controllers\CheckoutController;
 use app\controllers\ManagementController;
@@ -49,7 +53,20 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/orders/@id:[0-9]+/confirmation', [CheckoutController::class, 'confirmation']);
 	$router->get('/orders', [OrderHistoryController::class, 'show']);
 	$router->post('/api/orders/@id:[0-9]+/cancel', [OrderHistoryController::class, 'cancel']);
+	$router->get('/admin', [AdminDashboardController::class, 'show']);
+	$router->get('/api/admin/dashboard', [AdminDashboardController::class, 'data']);
+	$router->get('/admin/comptes', [ManagementController::class, 'accounts']);
+	$router->get('/admin/commandes', [AdminOrdersController::class, 'index']);
+	$router->get('/admin/commandes/@id:[0-9]+', [AdminOrdersController::class, 'show']);
+	$router->post('/admin/commandes/@id:[0-9]+/statut', [AdminOrdersController::class, 'updateStatus']);
+	$router->get('/admin/clients', [AdminCustomersController::class, 'index']);
+	$router->get('/admin/clients/@id:[0-9]+', [AdminCustomersController::class, 'show']);
 	$router->get('/gestion', [ManagementController::class, 'show']);
+	$router->get('/gestion/produits', [ManagementController::class, 'showProducts']);
+	$router->get('/gestion/categories', [CategoryManagementController::class, 'show']);
+	$router->post('/gestion/categories', [CategoryManagementController::class, 'create']);
+	$router->post('/gestion/categories/@id:[0-9]+/modifier', [CategoryManagementController::class, 'update']);
+	$router->post('/gestion/categories/@id:[0-9]+/supprimer', [CategoryManagementController::class, 'delete']);
 	$router->get('/admin/journal', [AuditLogController::class, 'show']);
 	$router->get('/admin/corbeille', [TrashController::class, 'show']);
 	$router->post('/admin/corbeille/@type/@id:[0-9]+/restaurer', [TrashController::class, 'restore']);

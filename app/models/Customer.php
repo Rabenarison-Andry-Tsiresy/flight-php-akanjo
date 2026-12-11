@@ -11,15 +11,25 @@ class Customer
         $db = Flight::db();
         $like = '%' . $search . '%';
 
-        $count = $db->prepare('SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL AND (name LIKE ? OR phone LIKE ?)');
-        $count->execute([$like, $like]);
+        $count = $db->prepare(
+            'SELECT COUNT(*)
+             FROM customers c
+             LEFT JOIN users u ON u.id = c.user_id
+             WHERE c.deleted_at IS NULL
+               AND (c.name LIKE ? OR c.phone LIKE ? OR COALESCE(c.email, u.email) LIKE ?)'
+        );
+        $count->execute([$like, $like, $like]);
         $total = (int) $count->fetchColumn();
 
         $stmt = $db->prepare(
-            'SELECT * FROM customers WHERE deleted_at IS NULL AND (name LIKE ? OR phone LIKE ?)
-             ORDER BY name LIMIT ? OFFSET ?'
+            'SELECT c.*, COALESCE(c.email, u.email) AS account_email
+             FROM customers c
+             LEFT JOIN users u ON u.id = c.user_id
+             WHERE c.deleted_at IS NULL
+               AND (c.name LIKE ? OR c.phone LIKE ? OR COALESCE(c.email, u.email) LIKE ?)
+             ORDER BY c.name LIMIT ? OFFSET ?'
         );
-        $stmt->execute([$like, $like, $perPage, max(0, ($page - 1) * $perPage)]);
+        $stmt->execute([$like, $like, $like, $perPage, max(0, ($page - 1) * $perPage)]);
 
         return ['items' => $stmt->fetchAll(), 'total' => $total, 'pages' => max(1, (int) ceil($total / $perPage))];
     }
@@ -32,7 +42,12 @@ class Customer
 
     public static function find(int $id): ?array
     {
-        $stmt = Flight::db()->prepare('SELECT * FROM customers WHERE id = ? AND deleted_at IS NULL');
+        $stmt = Flight::db()->prepare(
+            'SELECT c.*, COALESCE(c.email, u.email) AS account_email
+             FROM customers c
+             LEFT JOIN users u ON u.id = c.user_id
+             WHERE c.id = ? AND c.deleted_at IS NULL'
+        );
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;
     }
