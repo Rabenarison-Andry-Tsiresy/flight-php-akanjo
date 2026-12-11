@@ -121,6 +121,23 @@ class DatabaseMigrations
 				throw $exception;
 			}
 		}
+
+		$version = (int) $db->query('PRAGMA user_version')->fetchColumn();
+		if ($version < 8) {
+			$db->beginTransaction();
+			try {
+				self::createUserPreferenceSchema($db);
+				$db->exec('PRAGMA user_version = 8');
+				$db->commit();
+			} catch (Throwable $exception) {
+				if ($db->inTransaction()) {
+					$db->rollBack();
+				}
+				throw $exception;
+			}
+		} else {
+			self::createUserPreferenceSchema($db);
+		}
 	}
 
 	private static function migrateUserRoles(PDO $db): void
@@ -249,5 +266,17 @@ class DatabaseMigrations
 	private static function addProductImageColumn(PDO $db): void
 	{
 		self::addColumn($db, 'products', 'image_path', 'TEXT');
+	}
+
+	private static function createUserPreferenceSchema(PDO $db): void
+	{
+		$db->exec(
+			"CREATE TABLE IF NOT EXISTS user_preferences (
+				user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+				language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+				notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1)),
+				updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+			)"
+		);
 	}
 }

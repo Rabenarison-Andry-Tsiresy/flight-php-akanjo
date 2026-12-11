@@ -22,6 +22,10 @@ Le catalogue reste public. Les fiches produit (`/produits/{id}`) et l'ajout au p
 
 La page `/profile`, réservée aux utilisateurs connectés, affiche les informations du compte et permet de modifier le nom. La mise à jour utilise une requête XHR vers `POST /api/profile`, avec validation serveur et protection CSRF. Une nouvelle adresse e-mail reste en attente jusqu’à sa confirmation; l’adresse actuelle reste active entre-temps. Le lien de vérification peut être renvoyé depuis `/email/verification/resend`.
 
+Les préférences de langue (français ou anglais) et de notifications sont enregistrées dans `user_preferences`, chargées à chaque connexion et disponibles après reconnexion depuis un autre navigateur. Le choix de langue traduit la navigation et les principaux libellés de la page profil.
+
+Le test simple des préférences se lance avec `php tests/user_preferences_test.php`.
+
 ## Photos des articles
 
 Les vendeurs et administrateurs peuvent ajouter ou remplacer la photo d’un article depuis `/gestion`. Les fichiers JPG, JPEG, PNG et WEBP sont vérifiés côté serveur (type MIME réel et extension) et limités à 5 Mo. Les formulaires utilisent XHR/FormData avec aperçu avant enregistrement; une modification sans nouveau fichier conserve la photo existante.
