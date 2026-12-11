@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Gestion de la boutique | Akanjo</title>
 	<link rel="stylesheet" href="/assets/store.css">
+	<script src="/assets/product-management.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 <body>
 	<?php require __DIR__ . '/store/header.php'; ?>
@@ -23,7 +24,7 @@
 
 		<section class="management-section" aria-labelledby="create-product-title">
 			<h2 id="create-product-title">Ajouter un vêtement</h2>
-			<form class="management-form" action="/gestion/produits" method="post">
+			<form class="management-form product-image-form" data-product-image-form action="/gestion/produits" method="post" enctype="multipart/form-data">
 				<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 				<label for="new-name">Nom</label>
 				<input id="new-name" name="name" type="text" maxlength="120" required>
@@ -42,6 +43,14 @@
 					<div><label for="new-price">Prix (Ar)</label><input id="new-price" name="price" type="number" min="0" step="1" required></div>
 					<div><label for="new-stock">Stock</label><input id="new-stock" name="stock" type="number" min="0" step="1" required></div>
 				</div>
+				<label for="new-image">Photo du vêtement</label>
+				<input id="new-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+				<div class="product-image-preview">
+					<div class="product-art-placeholder" aria-hidden="true"><span>Akanjo</span></div>
+					<img class="product-image-preview-image" data-preview-image alt="Aperçu de la photo sélectionnée" hidden>
+				</div>
+				<p class="product-upload-help">JPG, JPEG, PNG ou WEBP — 5 Mo maximum.</p>
+				<p class="product-form-status" data-form-status role="status" aria-live="polite" hidden></p>
 				<button type="submit">Ajouter au catalogue</button>
 			</form>
 		</section>
@@ -53,6 +62,7 @@
 			<?php else: ?>
 				<div class="management-list">
 					<?php foreach ($products as $product): ?>
+					<?php $productImagePath = \app\Helpers\ProductImageUpload::isPublicPath($product['image_path'] ?? null) ? $product['image_path'] : null; ?>
 						<article class="management-card">
 							<div class="management-card-heading">
 								<div>
@@ -61,7 +71,13 @@
 								</div>
 								<strong><?= number_format((int) $product['price'], 0, ',', ' ') ?> Ar</strong>
 							</div>
-							<form class="management-form" action="/gestion/produits/<?= (int) $product['id'] ?>/modifier" method="post">
+						<div class="management-image-preview">
+							<div class="product-art-placeholder" aria-hidden="true"><span>Akanjo</span></div>
+							<?php if ($productImagePath !== null): ?>
+								<img class="product-image-preview-image" src="<?= htmlspecialchars($productImagePath, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars('Photo actuelle de ' . $product['name'], ENT_QUOTES, 'UTF-8') ?>">
+							<?php endif; ?>
+						</div>
+						<form class="management-form product-image-form" data-product-image-form action="/gestion/produits/<?= (int) $product['id'] ?>/modifier" method="post" enctype="multipart/form-data">
 								<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 								<label for="product-name-<?= (int) $product['id'] ?>">Nom</label>
 								<input id="product-name-<?= (int) $product['id'] ?>" name="name" type="text" maxlength="120" required value="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>">
@@ -79,6 +95,14 @@
 									<div><label for="product-price-<?= (int) $product['id'] ?>">Prix (Ar)</label><input id="product-price-<?= (int) $product['id'] ?>" name="price" type="number" min="0" step="1" required value="<?= (int) $product['price'] ?>"></div>
 									<div><label for="product-stock-<?= (int) $product['id'] ?>">Stock</label><input id="product-stock-<?= (int) $product['id'] ?>" name="stock" type="number" min="0" step="1" required value="<?= (int) $product['stock'] ?>"></div>
 								</div>
+								<label for="product-image-<?= (int) $product['id'] ?>">Remplacer la photo</label>
+								<input id="product-image-<?= (int) $product['id'] ?>" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+								<div class="product-image-preview">
+									<div class="product-art-placeholder" aria-hidden="true"><span>Akanjo</span></div>
+									<img class="product-image-preview-image" data-preview-image src="<?= $productImagePath !== null ? htmlspecialchars($productImagePath, ENT_QUOTES, 'UTF-8') : '' ?>" alt="Aperçu de la photo à enregistrer" <?= $productImagePath !== null ? '' : 'hidden' ?>>
+								</div>
+								<p class="product-upload-help">JPG, JPEG, PNG ou WEBP — 5 Mo maximum. Sans nouvelle photo, l’actuelle est conservée.</p>
+								<p class="product-form-status" data-form-status role="status" aria-live="polite" hidden></p>
 								<div class="management-actions">
 									<button type="submit">Enregistrer</button>
 									<?php if ($isAdmin): ?>

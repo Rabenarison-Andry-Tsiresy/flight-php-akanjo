@@ -25,13 +25,44 @@ Flight::register('db', PDO::class, ['sqlite::memory:'], static function (PDO $pd
 $db = Flight::db();
 $db->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
 DatabaseMigrations::apply($db);
-expect((int) $db->query('PRAGMA user_version')->fetchColumn() === 4, 'The status-history migration should set schema version 4.');
+expect((int) $db->query('PRAGMA user_version')->fetchColumn() === 6, 'The merged schema migrations should set version 6.');
 
 $legacyDb = new PDO('sqlite::memory:');
-$legacyDb->exec("CREATE TABLE users (id INTEGER PRIMARY KEY); CREATE TABLE orders (id INTEGER PRIMARY KEY); PRAGMA user_version = 2");
+$legacyDb->exec("CREATE TABLE users (id INTEGER PRIMARY KEY); CREATE TABLE orders (id INTEGER PRIMARY KEY); CREATE TABLE products (id INTEGER PRIMARY KEY); PRAGMA user_version = 2");
 DatabaseMigrations::apply($legacyDb);
-expect((int) $legacyDb->query('PRAGMA user_version')->fetchColumn() === 4, 'An existing version 2 database should migrate to version 4.');
+expect((int) $legacyDb->query('PRAGMA user_version')->fetchColumn() === 6, 'An existing version 2 database should migrate to version 6.');
 expect((bool) $legacyDb->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'audit_logs'")->fetchColumn(), 'The migration should create the audit table for existing databases.');
+
+$traceBranchDb = new PDO('sqlite::memory:');
+$traceBranchDb->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$traceBranchDb->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
+$traceBranchDb->exec(
+	'PRAGMA foreign_keys = OFF;
+	 DROP TABLE password_reset_tokens;
+	 DROP TABLE auth_rate_limits;
+	 DROP TABLE email_verification_tokens;
+	 ALTER TABLE users DROP COLUMN email_verified_at;
+	 ALTER TABLE users DROP COLUMN pending_email;
+	 ALTER TABLE products DROP COLUMN image_path;
+	 PRAGMA user_version = 4'
+);
+$traceBranchDb->exec("INSERT INTO users (name, email, password_hash) VALUES ('Legacy trace user', 'trace@test.local', 'hash')");
+DatabaseMigrations::apply($traceBranchDb);
+$traceColumns = $traceBranchDb->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_COLUMN, 1);
+expect(in_array('email_verified_at', $traceColumns, true), 'A traceability version 4 database must receive the email verification column.');
+expect(in_array('pending_email', $traceColumns, true), 'A traceability version 4 database must receive the pending email column.');
+$traceProductColumns = $traceBranchDb->query('PRAGMA table_info(products)')->fetchAll(PDO::FETCH_COLUMN, 1);
+expect(in_array('image_path', $traceProductColumns, true), 'A traceability version 4 database must receive the product image column.');
+expect(
+	$traceBranchDb->query("SELECT email_verified_at FROM users WHERE email = 'trace@test.local'")->fetchColumn() !== null,
+	'Existing accounts from the traceability branch should remain verified.'
+);
+foreach (['password_reset_tokens', 'auth_rate_limits', 'email_verification_tokens', 'audit_logs', 'order_status_history'] as $table) {
+	expect(
+		(bool) $traceBranchDb->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '$table'")->fetchColumn(),
+		'The converged migration should create the ' . $table . ' table.'
+	);
+}
 
 $db->exec("INSERT INTO users (name, email, password_hash, role) VALUES ('Admin', 'admin@test.local', 'hash', 'administrateur')");
 $actorId = (int) $db->lastInsertId();

@@ -47,7 +47,7 @@ class Product
     public static function available(): array
     {
         return Flight::db()->query(
-            'SELECT p.id, p.name, p.description, p.size, p.color, p.price, p.stock, c.name AS category_name
+            'SELECT p.id, p.name, p.description, p.size, p.color, p.price, p.stock, p.image_path, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
              WHERE p.deleted_at IS NULL AND p.stock > 0
@@ -136,7 +136,7 @@ class Product
         $page = min(max(1, $page), $pages);
         $orderBy = self::SORTS[$sort] ?? self::SORTS['name'];
         $stmt = Flight::db()->prepare(
-            'SELECT p.id, p.name, p.description, p.size, p.color, p.price, p.stock, c.name AS category_name
+            'SELECT p.id, p.name, p.description, p.size, p.color, p.price, p.stock, p.image_path, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
              WHERE ' . $whereSql . '
@@ -204,25 +204,33 @@ class Product
     public static function create(array $d): int
     {
         $stmt = Flight::db()->prepare(
-            'INSERT INTO products (category_id, name, description, size, color, price, stock) VALUES (?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO products (category_id, name, description, size, color, price, stock, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$d['category_id'], $d['name'], $d['description'] ?: null, $d['size'] ?: null, $d['color'] ?: null, $d['price'], $d['stock']]);
+        $stmt->execute([$d['category_id'], $d['name'], $d['description'] ?: null, $d['size'] ?: null, $d['color'] ?: null, $d['price'], $d['stock'], $d['image_path'] ?? null]);
         return (int) Flight::db()->lastInsertId();
     }
 
-    public static function update(int $id, array $d): void
+    public static function update(int $id, array $d): bool
     {
         $stmt = Flight::db()->prepare(
-            'UPDATE products SET category_id = ?, name = ?, description = ?, size = ?, color = ?, price = ?, stock = ?
+            'UPDATE products SET category_id = ?, name = ?, description = ?, size = ?, color = ?, price = ?, stock = ?, image_path = ?
              WHERE id = ? AND deleted_at IS NULL'
         );
-        $stmt->execute([$d['category_id'], $d['name'], $d['description'] ?: null, $d['size'] ?: null, $d['color'] ?: null, $d['price'], $d['stock'], $id]);
+        $stmt->execute([$d['category_id'], $d['name'], $d['description'] ?: null, $d['size'] ?: null, $d['color'] ?: null, $d['price'], $d['stock'], $d['image_path'] ?? null, $id]);
+        return $stmt->rowCount() === 1;
+    }
+
+    public static function imagePathIsReferenced(string $imagePath): bool
+    {
+        $stmt = Flight::db()->prepare('SELECT 1 FROM products WHERE image_path = ? LIMIT 1');
+        $stmt->execute([$imagePath]);
+        return $stmt->fetchColumn() !== false;
     }
 
     public static function softDelete(int $id): bool
     {
         $stmt = Flight::db()->prepare(
-            "UPDATE products SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL"
+            "UPDATE products SET deleted_at = datetime('now'), image_path = NULL WHERE id = ? AND deleted_at IS NULL"
         );
         $stmt->execute([$id]);
         return $stmt->rowCount() === 1;

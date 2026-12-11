@@ -9,7 +9,7 @@ $pdo->exec('PRAGMA foreign_keys = ON');
 $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
 
 // Comptes de démo (hachés ici : jamais de mot de passe en clair dans un .sql)
-$stmt = $pdo->prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)');
+$stmt = $pdo->prepare('INSERT INTO users (name, email, password_hash, role, email_verified_at) VALUES (?, ?, ?, ?, datetime(\'now\'))');
 foreach (require __DIR__ . '/demo_accounts.php' as $account) {
     $stmt->execute([
         $account['name'],

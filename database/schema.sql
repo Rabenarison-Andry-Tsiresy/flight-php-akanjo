@@ -8,7 +8,32 @@ CREATE TABLE users (
     role          TEXT NOT NULL DEFAULT 'utilisateur'
                   CHECK (role IN ('utilisateur', 'vendeur', 'administrateur')),
     created_at    TEXT NOT NULL DEFAULT (datetime('now')),
-    deleted_at    TEXT
+    deleted_at    TEXT,
+    email_verified_at TEXT,
+    pending_email TEXT
+);
+
+CREATE TABLE password_reset_tokens (
+    user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE email_verification_tokens (
+    user_id     INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    target_email TEXT NOT NULL,
+    token_hash  TEXT NOT NULL UNIQUE,
+    expires_at  INTEGER NOT NULL,
+    created_at  INTEGER NOT NULL
+);
+
+CREATE TABLE auth_rate_limits (
+    action            TEXT NOT NULL,
+    subject_hash      TEXT NOT NULL,
+    window_started_at INTEGER NOT NULL,
+    attempts          INTEGER NOT NULL,
+    PRIMARY KEY (action, subject_hash)
 );
 
 CREATE TABLE customers (
@@ -37,7 +62,8 @@ CREATE TABLE products (
     price       INTEGER NOT NULL CHECK (price >= 0),  -- en Ariary (entier)
     stock       INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     created_at  TEXT NOT NULL DEFAULT (datetime('now')),
-    deleted_at  TEXT
+    deleted_at  TEXT,
+    image_path  TEXT
 );
 
 CREATE TABLE orders (
