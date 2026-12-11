@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\User;
 use app\models\PasswordReset;
+use app\models\EmailVerification;
 use app\Helpers\AuthEmail;
 use app\Helpers\AuthRateLimiter;
 use app\Helpers\Auth;
@@ -46,6 +47,10 @@ class AuthController
 		$user = User::findByEmail($email);
 		if (!$user || !password_verify($password, $user['password_hash'])) {
 			$this->renderForm('login', 'Adresse e-mail ou mot de passe incorrect.', ['email' => $email]);
+			return;
+		}
+		if (empty($user['email_verified_at'])) {
+			$this->renderForm('login', 'Veuillez vérifier votre adresse e-mail avant de vous connecter.', ['email' => $email]);
 			return;
 		}
 
@@ -103,15 +108,16 @@ class AuthController
 			throw $exception;
 		}
 
-		session_regenerate_id(true);
-		$_SESSION['user'] = [
-			'id' => $userId,
-			'name' => $name,
-			'email' => $email,
-			'role' => 'utilisateur',
-		];
-		Flash::set('success', 'Votre compte a été créé. Vous êtes connecté en tant qu’utilisateur.');
-		$this->app->redirect('/');
+		$token = bin2hex(random_bytes(32));
+		EmailVerification::issue($userId, $email, $token, time() + 86400);
+		$url = AuthEmail::applicationUrl('/email/verify?token=' . rawurlencode($token));
+		try {
+			AuthEmail::send($email, 'Vérifiez votre adresse e-mail', "Pour confirmer votre adresse e-mail, ouvrez ce lien (valable 24 heures) :\n$url");
+		} catch (RuntimeException $exception) {
+			error_log($exception->getMessage());
+		}
+		Flash::set('success', 'Votre compte a été créé. Consultez votre boîte e-mail pour vérifier votre adresse avant de vous connecter.');
+		$this->app->redirect('/login');
 	}
 
 	public function logout(): void
@@ -196,6 +202,64 @@ class AuthController
 		}
 
 		Flash::set('success', 'Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.');
+		$this->app->redirect('/login');
+	}
+
+	public function showVerificationResend(): void
+	{
+		$this->renderForm('verify-email-resend');
+	}
+
+	public function resendVerification(): void
+	{
+		$this->verifyCsrf('verify-email-resend');
+		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
+		$rateAllowed = AuthRateLimiter::consume(
+			'email-verification-resend',
+			AuthRateLimiter::requestIdentifiers($email),
+			3,
+			3600
+		);
+
+		if ($rateAllowed && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+			$user = User::findForVerification($email);
+			if ($user !== null) {
+				$token = bin2hex(random_bytes(32));
+				$isEmailChange = $user['pending_email'] === $email;
+				EmailVerification::issue((int) $user['id'], $email, $token, time() + 86400, $isEmailChange);
+				$url = AuthEmail::applicationUrl('/email/verify?token=' . rawurlencode($token));
+				try {
+					AuthEmail::send($email, 'Vérifiez votre adresse e-mail', "Pour confirmer cette adresse e-mail, ouvrez ce lien (valable 24 heures) :\n$url");
+				} catch (RuntimeException $exception) {
+					error_log($exception->getMessage());
+				}
+			}
+		}
+
+		$this->renderForm(
+			'verify-email-resend',
+			null,
+			[
+				'email' => $email,
+				'notice' => 'Si cette adresse attend une vérification, un nouveau lien vient d’être envoyé.',
+			]
+		);
+	}
+
+	public function verifyEmail(): void
+	{
+		$token = (string) ($_GET['token'] ?? '');
+		$ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'unknown';
+		if (!preg_match('/\A[a-f0-9]{64}\z/', $token)
+			|| !AuthRateLimiter::consume('email-verification-confirm', ['ip' => $ip], 10, 3600)
+			|| !EmailVerification::consume($token)
+		) {
+			Flash::set('error', 'Ce lien de vérification est invalide, expiré ou déjà utilisé.');
+			$this->app->redirect('/login');
+			return;
+		}
+
+		Flash::set('success', 'Votre adresse e-mail est vérifiée. Vous pouvez vous connecter.');
 		$this->app->redirect('/login');
 	}
 

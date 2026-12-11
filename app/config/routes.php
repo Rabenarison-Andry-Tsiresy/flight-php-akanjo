@@ -34,6 +34,9 @@ $router->group('', function(Router $router) use ($app) {
 	$router->post('/forgot-password', [AuthController::class, 'requestPasswordReset']);
 	$router->get('/reset-password', [AuthController::class, 'showResetPassword']);
 	$router->post('/reset-password', [AuthController::class, 'resetPassword']);
+	$router->get('/email/verification/resend', [AuthController::class, 'showVerificationResend']);
+	$router->post('/email/verification/resend', [AuthController::class, 'resendVerification']);
+	$router->get('/email/verify', [AuthController::class, 'verifyEmail']);
 	$router->get('/profile', [ProfileController::class, 'show']);
 	$router->post('/api/profile', [ProfileController::class, 'update']);
 	$router->get('/cart', [CartController::class, 'show']);

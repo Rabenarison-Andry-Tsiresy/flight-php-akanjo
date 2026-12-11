@@ -37,7 +37,12 @@ class AuthEmail
 
 	public static function applicationUrl(string $path): string
 	{
-		$baseUrl = rtrim((string) (getenv('APP_URL') ?: 'http://localhost:8000'), '/');
+		$environment = strtolower((string) (getenv('APP_ENV') ?: 'development'));
+		$configuredUrl = getenv('APP_URL');
+		if ($environment === 'production' && ($configuredUrl === false || trim($configuredUrl) === '')) {
+			throw new RuntimeException('APP_URL must be configured in production.');
+		}
+		$baseUrl = rtrim((string) ($configuredUrl ?: 'http://localhost:8000'), '/');
 		if (!filter_var($baseUrl, FILTER_VALIDATE_URL) || !in_array(parse_url($baseUrl, PHP_URL_SCHEME), ['http', 'https'], true)) {
 			throw new RuntimeException('APP_URL must be an absolute HTTP or HTTPS URL.');
 		}

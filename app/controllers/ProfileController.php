@@ -3,9 +3,13 @@
 namespace app\controllers;
 
 use app\Helpers\Auth;
+use app\Helpers\AuthEmail;
+use app\Helpers\AuthRateLimiter;
 use app\Helpers\Flash;
+use app\models\EmailVerification;
 use app\models\User;
 use flight\Engine;
+use RuntimeException;
 
 class ProfileController
 {
@@ -56,11 +60,20 @@ class ProfileController
 		}
 
 		$name = trim((string) ($_POST['name'] ?? ''));
+		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
 		if ($name === '') {
 			$this->jsonResponse([
 				'success' => false,
 				'message' => 'Veuillez corriger les champs indiqués.',
 				'errors' => ['name' => 'Le nom complet est obligatoire.'],
+			], 422);
+			return;
+		}
+		if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+			$this->jsonResponse([
+				'success' => false,
+				'message' => 'Veuillez corriger les champs indiqués.',
+				'errors' => ['email' => 'Saisissez une adresse e-mail valide.'],
 			], 422);
 			return;
 		}
@@ -79,12 +92,43 @@ class ProfileController
 			return;
 		}
 
+		if ($email !== $user['email']) {
+			if (User::emailExists($email, (int) $user['id'])) {
+				$this->jsonResponse([
+					'success' => false,
+					'message' => 'Veuillez corriger les champs indiqués.',
+					'errors' => ['email' => 'Cette adresse e-mail est déjà utilisée.'],
+				], 422);
+				return;
+			}
+			if (!AuthRateLimiter::consume(
+				'email-change-request',
+				AuthRateLimiter::requestIdentifiers($email),
+				3,
+				3600
+			)) {
+				$this->jsonResponse(['success' => false, 'message' => 'Trop de demandes. Veuillez réessayer plus tard.'], 429);
+				return;
+			}
+
+			$token = bin2hex(random_bytes(32));
+			EmailVerification::issue((int) $user['id'], $email, $token, time() + 86400, true);
+			$url = AuthEmail::applicationUrl('/email/verify?token=' . rawurlencode($token));
+			try {
+				AuthEmail::send($email, 'Confirmez votre nouvelle adresse e-mail', "Pour confirmer cette nouvelle adresse e-mail, ouvrez ce lien (valable 24 heures) :\n$url");
+			} catch (RuntimeException $exception) {
+				error_log($exception->getMessage());
+			}
+		}
+
 		User::updateProfile((int) $user['id'], $name, $user['email']);
 		$_SESSION['user']['name'] = $name;
 
 		$this->jsonResponse([
 			'success' => true,
-			'message' => 'Vos informations ont été enregistrées.',
+			'message' => $email !== $user['email']
+				? 'Votre nom est enregistré. Confirmez la nouvelle adresse depuis le lien envoyé.'
+				: 'Vos informations ont été enregistrées.',
 			'user' => ['name' => $name],
 		]);
 	}

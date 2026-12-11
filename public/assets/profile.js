@@ -8,6 +8,8 @@
 
 	var nameInput = document.getElementById('name');
 	var nameError = document.getElementById('name-error');
+	var emailInput = document.getElementById('email');
+	var emailError = document.getElementById('email-error');
 	var message = document.getElementById('profile-message');
 	var submitButton = form.querySelector('button[type="submit"]');
 
@@ -21,6 +23,8 @@
 		event.preventDefault();
 		nameError.textContent = '';
 		nameInput.removeAttribute('aria-invalid');
+		emailError.textContent = '';
+		emailInput.removeAttribute('aria-invalid');
 		message.hidden = true;
 		submitButton.disabled = true;
 
@@ -47,6 +51,11 @@
 				nameError.textContent = response.errors.name;
 				nameInput.setAttribute('aria-invalid', 'true');
 				nameInput.focus();
+			}
+			if (response.errors && response.errors.email) {
+				emailError.textContent = response.errors.email;
+				emailInput.setAttribute('aria-invalid', 'true');
+				emailInput.focus();
 			}
 			showMessage(response.message || 'La mise à jour a échoué. Veuillez réessayer.', 'error');
 		};
