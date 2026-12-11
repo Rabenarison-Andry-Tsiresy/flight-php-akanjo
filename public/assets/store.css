@@ -862,6 +862,48 @@ h1 em {
 	gap: 16px;
 }
 
+.dashboard-alerts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 14px;
+}
+
+.dashboard-alert {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	padding: 18px;
+	border: 1px solid #e8d7b6;
+	border-radius: 10px;
+	background: #fffaf0;
+}
+
+.dashboard-alert-icon {
+	display: grid;
+	flex: 0 0 32px;
+	width: 32px;
+	height: 32px;
+	place-items: center;
+	border-radius: 50%;
+	background: #f3e4c4;
+	color: #714d12;
+	font-weight: 700;
+}
+
+.dashboard-alert h3 {
+	margin: 0 0 6px;
+	font-size: 16px;
+}
+
+.dashboard-alert p {
+	margin: 0 0 8px;
+	color: var(--muted);
+}
+
+.dashboard-alert a {
+	font-weight: 700;
+}
+
 .management-card {
 	padding: 20px;
 	border: 1px solid var(--line);
@@ -925,6 +967,33 @@ h1 em {
 .management-back a {
 	color: var(--accent-dark);
 	font-weight: 700;
+}
+
+.management-page .product-management-filter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 9px;
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--paper);
+}
+
+.management-page .product-management-filter label {
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.management-page .product-management-filter input,
+.management-page .product-management-filter select {
+	min-height: 38px;
+	padding: 7px 10px;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: #fff;
+	font: inherit;
 }
 
 .site-footer {
@@ -1123,6 +1192,48 @@ body {
 	border-bottom: 1px solid rgba(41, 42, 36, .08);
 	background: rgba(255, 254, 250, .96);
 	backdrop-filter: blur(14px);
+}
+
+.connection-status {
+	position: sticky;
+	z-index: 19;
+	top: 88px;
+	padding: 10px 18px;
+	background: #fff0ed;
+	color: #793b31;
+	font-size: 13px;
+	font-weight: 700;
+	text-align: center;
+}
+
+.connection-status[data-state="online"] {
+	background: #edf5eb;
+	color: #355b39;
+}
+
+.network-retry-button {
+	min-height: 40px;
+	margin: 0 0 16px;
+	padding: 0 16px;
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	background: var(--accent-dark);
+	color: #fff;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.network-retry-button:disabled {
+	cursor: not-allowed;
+	opacity: .6;
+}
+
+@media (max-width: 760px) {
+	.connection-status {
+		top: 70px;
+	}
 }
 
 .site-header-inner {

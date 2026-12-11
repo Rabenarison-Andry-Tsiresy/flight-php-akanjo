@@ -50,9 +50,16 @@
 			preview.hidden = false;
 		});
 
-		form.addEventListener('submit', function (event) {
-			event.preventDefault();
+		function sendProduct() {
 			status.hidden = true;
+			window.AkanjoNetwork.clearRetry(status);
+			if (!window.AkanjoNetwork.isOnline()) {
+				submitButton.disabled = false;
+				setStatus(status, 'Vous êtes hors ligne. Vos données sont conservées; reconnectez-vous pour réessayer.', 'error');
+				window.AkanjoNetwork.showRetry(status, sendProduct);
+				return;
+			}
+
 			submitButton.disabled = true;
 
 			var request = new XMLHttpRequest();
@@ -66,10 +73,12 @@
 					response = JSON.parse(request.responseText);
 				} catch (error) {
 					setStatus(status, 'La réponse du serveur est illisible. Vérifiez le téléversement puis réessayez.', 'error');
+					window.AkanjoNetwork.showRetry(status, sendProduct);
 					return;
 				}
 
 				if (request.status >= 200 && request.status < 300 && response.success) {
+					window.AkanjoNetwork.clearRetry(status);
 					setStatus(status, response.message, 'success');
 					window.setTimeout(function () {
 						window.location.reload();
@@ -77,16 +86,26 @@
 					return;
 				}
 				setStatus(status, response.message || 'Le vêtement n’a pas pu être enregistré.', 'error');
+				if (request.status >= 500) {
+					window.AkanjoNetwork.showRetry(status, sendProduct);
+				}
 			};
 			request.onerror = function () {
 				submitButton.disabled = false;
-				setStatus(status, 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.', 'error');
+				setStatus(status, 'Impossible de joindre le serveur. Vos données sont conservées; vérifiez votre connexion puis réessayez.', 'error');
+				window.AkanjoNetwork.showRetry(status, sendProduct);
 			};
 			request.ontimeout = function () {
 				submitButton.disabled = false;
-				setStatus(status, 'Le serveur met trop de temps à répondre. Réessayez.', 'error');
+				setStatus(status, 'Le serveur met trop de temps à répondre. Vos données sont conservées; vérifiez le résultat puis réessayez.', 'error');
+				window.AkanjoNetwork.showRetry(status, sendProduct);
 			};
 			request.send(new FormData(form));
+		}
+
+		form.addEventListener('submit', function (event) {
+			event.preventDefault();
+			sendProduct();
 		});
 	});
 }());

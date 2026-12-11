@@ -28,6 +28,13 @@ CREATE TABLE email_verification_tokens (
     created_at  INTEGER NOT NULL
 );
 
+CREATE TABLE user_preferences (
+    user_id              INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    language             TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+    notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1)),
+    updated_at           TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE auth_rate_limits (
     action            TEXT NOT NULL,
     subject_hash      TEXT NOT NULL,
@@ -109,9 +116,11 @@ CREATE TABLE audit_logs (
                   'product_deleted',
                   'user_deleted',
                   'user_role_changed',
-                  'category_deleted'
+                  'category_deleted',
+                  'entity_restored',
+                  'entity_permanently_deleted'
                 )),
-    entity_type TEXT NOT NULL CHECK (entity_type IN ('user', 'product', 'category')),
+    entity_type TEXT NOT NULL CHECK (entity_type IN ('user', 'product', 'customer', 'category')),
     entity_id   INTEGER,
     details     TEXT NOT NULL DEFAULT '{}',
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))

@@ -78,7 +78,7 @@ expectImage(Product::softDelete($firstId), 'Product deletion should succeed.');
 expectImage(Product::find($firstId) === null, 'Soft-deleted products should no longer be active.');
 expectImage(Product::imagePathIsReferenced($imagePath), 'A shared image must remain referenced after deleting one product.');
 expectImage(Product::softDelete($secondId), 'The second product deletion should succeed.');
-expectImage(!Product::imagePathIsReferenced($imagePath), 'No image reference should remain after the final product is deleted.');
+expectImage(Product::imagePathIsReferenced($imagePath), 'Photos should remain referenced while products are in the trash for restoration.');
 expectImage(ProductImageUpload::isPublicPath($imagePath), 'Generated product image paths should be accepted.');
 expectImage(!ProductImageUpload::isPublicPath('/uploads/products/../../index.php'), 'Arbitrary paths must not be accepted for display or deletion.');
 expectImage(ProductImageUpload::validate(['error' => UPLOAD_ERR_NO_FILE]) === null, 'A product may be submitted without a photo.');

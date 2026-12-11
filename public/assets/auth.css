@@ -254,6 +254,38 @@ button:hover,
 		line-height: 1.5;
 }
 
+.profile-preferences {
+		margin-top: 30px;
+		padding-top: 24px;
+		border-top: 1px solid var(--line);
+}
+
+.profile-preferences h2 {
+		margin: 0;
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 24px;
+		font-weight: 500;
+}
+
+.profile-preferences p {
+		color: var(--muted);
+		font-size: 14px;
+		line-height: 1.5;
+}
+
+.profile-preferences .preference-toggle {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+}
+
+.profile-preferences input[type="checkbox"] {
+		width: 18px;
+		min-height: 18px;
+		margin: 0;
+		padding: 0;
+	}
+
 .profile-label {
 		color: var(--muted);
 		font-size: 12px;

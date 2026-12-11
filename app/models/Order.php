@@ -8,6 +8,7 @@ use PDO;
 
 class Order
 {
+    public const OVERDUE_AFTER_DAYS = 7;
     public const STATUSES = ['en_attente', 'payee', 'livree', 'annulee'];
     public const STATUS_LABELS = [
         'en_attente' => 'En attente',
@@ -22,7 +23,7 @@ class Order
         'annulee' => [],
     ];
 
-    public static function paginate(int $page, int $perPage, ?string $status = null, ?int $customerId = null): array
+    public static function paginate(int $page, int $perPage, ?string $status = null, ?int $customerId = null, bool $overdue = false): array
     {
         $db = Flight::db();
         $where = '1 = 1';
@@ -34,6 +35,9 @@ class Order
         if ($customerId) {
             $where .= ' AND o.customer_id = :cid';
             $params[':cid'] = $customerId;
+        }
+        if ($overdue) {
+            $where .= " AND o.status = 'en_attente' AND o.created_at <= datetime('now', '-48 hours')";
         }
 
         $count = $db->prepare("SELECT COUNT(*) FROM orders o WHERE $where");
@@ -53,6 +57,20 @@ class Order
         $stmt->execute();
 
         return ['items' => $stmt->fetchAll(), 'total' => $total, 'pages' => max(1, (int) ceil($total / $perPage))];
+    }
+
+    public static function overduePending(): array
+    {
+        $stmt = Flight::db()->prepare(
+            "SELECT o.id, o.status, o.created_at, o.total, c.name AS customer_name
+             FROM orders o
+             JOIN customers c ON c.id = o.customer_id
+             WHERE o.status = 'en_attente'
+               AND o.created_at <= datetime('now', :cutoff)
+             ORDER BY o.created_at ASC, o.id ASC"
+        );
+        $stmt->execute([':cutoff' => '-' . self::OVERDUE_AFTER_DAYS . ' days']);
+        return $stmt->fetchAll();
     }
 
     public static function find(int $id): ?array
@@ -273,6 +291,11 @@ class Order
         );
         $stmt->execute([$orderId]);
         return $stmt->fetchAll();
+    }
+
+    public static function allowedNextStatuses(string $status): array
+    {
+        return self::ALLOWED_STATUS_TRANSITIONS[$status] ?? [];
     }
 
     // Annule une commande et remet les produits en stock (transaction)

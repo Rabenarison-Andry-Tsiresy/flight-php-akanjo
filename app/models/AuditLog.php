@@ -14,9 +14,11 @@ class AuditLog
 		'user_deleted',
 		'user_role_changed',
 		'category_deleted',
+		'entity_restored',
+		'entity_permanently_deleted',
 	];
 
-	public const ENTITY_TYPES = ['user', 'product', 'category'];
+	public const ENTITY_TYPES = ['user', 'product', 'customer', 'category'];
 
 	private const DETAIL_FIELDS = ['reason', 'old_role', 'new_role', 'deletion'];
 
