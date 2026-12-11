@@ -7,10 +7,13 @@ use app\Helpers\Csrf;
 use app\Helpers\Flash;
 use app\Helpers\ProductImageUpload;
 use app\Helpers\ProductImageUploadException;
+use app\models\AuditLog;
 use app\models\Category;
 use app\models\Product;
 use app\models\User;
+use Flight;
 use flight\Engine;
+use Throwable;
 use PDOException;
 
 class ManagementController
@@ -141,7 +144,15 @@ class ManagementController
 
 		$productId = $this->readId($id);
 		$product = $productId === null ? null : Product::find($productId);
-		if ($product === null || !Product::softDelete($productId)) {
+		if ($product === null || !$this->recordChange(
+			static function () use ($productId): bool {
+				return Product::softDelete($productId);
+			},
+			'product_deleted',
+			'product',
+			$productId,
+			['deletion' => 'logical']
+		)) {
 			Flash::set('error', 'Ce vêtement est introuvable ou déjà supprimé.');
 			$this->redirect();
 			return;
@@ -171,13 +182,26 @@ class ManagementController
 			$this->redirect();
 			return;
 		}
+		if ($target['role'] === $role) {
+			Flash::set('success', 'Ce compte possède déjà ce rôle.');
+			$this->redirect();
+			return;
+		}
 		if ($target['role'] === 'administrateur' && $role !== 'administrateur' && User::activeAdminCount() <= 1) {
 			Flash::set('error', 'Impossible de retirer le rôle du dernier administrateur actif.');
 			$this->redirect();
 			return;
 		}
 
-		if (!User::updateRole($userId, $role)) {
+		if (!$this->recordChange(
+			static function () use ($userId, $role): bool {
+				return User::updateRole($userId, $role);
+			},
+			'user_role_changed',
+			'user',
+			$userId,
+			['old_role' => $target['role'], 'new_role' => $role]
+		)) {
 			Flash::set('error', 'Impossible de retirer le rôle du dernier administrateur actif.');
 			$this->redirect();
 			return;
@@ -206,7 +230,15 @@ class ManagementController
 			$this->redirect();
 			return;
 		}
-		if (!User::softDelete($userId)) {
+		if (!$this->recordChange(
+			static function () use ($userId): bool {
+				return User::softDelete($userId);
+			},
+			'user_deleted',
+			'user',
+			$userId,
+			['deletion' => 'logical']
+		)) {
 			Flash::set('error', 'Le compte n’a pas pu être supprimé.');
 			$this->redirect();
 			return;
@@ -273,6 +305,32 @@ class ManagementController
 		header('Content-Type: text/plain; charset=UTF-8');
 		echo 'Votre session a expiré. Veuillez réessayer.';
 		return false;
+	}
+
+	private function recordChange(
+		callable $change,
+		string $action,
+		string $entityType,
+		int $entityId,
+		array $details
+	): bool {
+		$user = Auth::user();
+		$db = Flight::db();
+		$db->beginTransaction();
+		try {
+			if (!$change()) {
+				$db->rollBack();
+				return false;
+			}
+			AuditLog::record($action, (int) $user['id'], $entityType, $entityId, $details);
+			$db->commit();
+			return true;
+		} catch (Throwable $exception) {
+			if ($db->inTransaction()) {
+				$db->rollBack();
+			}
+			throw $exception;
+		}
 	}
 
 	private function respondProduct(bool $success, string $message, int $status = 200, array $data = []): void
