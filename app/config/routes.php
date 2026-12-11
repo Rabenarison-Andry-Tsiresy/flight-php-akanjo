@@ -40,6 +40,7 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/email/verify', [AuthController::class, 'verifyEmail']);
 	$router->get('/profile', [ProfileController::class, 'show']);
 	$router->post('/api/profile', [ProfileController::class, 'update']);
+	$router->post('/profile/preferences', [ProfileController::class, 'updatePreferences']);
 	$router->get('/cart', [CartController::class, 'show']);
 	$router->post('/api/cart/validate', [CartController::class, 'validate']);
 	$router->get('/checkout', [CheckoutController::class, 'show']);

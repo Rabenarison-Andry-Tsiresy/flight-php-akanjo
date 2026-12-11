@@ -5,8 +5,10 @@ namespace app\controllers;
 use app\Helpers\Auth;
 use app\Helpers\AuthEmail;
 use app\Helpers\AuthRateLimiter;
+use app\Helpers\Csrf;
 use app\Helpers\Flash;
 use app\models\EmailVerification;
+use app\models\UserPreference;
 use app\models\User;
 use flight\Engine;
 use RuntimeException;
@@ -35,13 +37,48 @@ class ProfileController
 		if (empty($_SESSION['csrf_token'])) {
 			$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 		}
+		$preferences = UserPreference::getOrCreate((int) $user['id']);
+		$_SESSION['preferences'] = $preferences;
 
 		$this->app->render('profile', [
 			'user' => $user,
+			'preferences' => $preferences,
 			'messages' => Flash::all(),
 			'csrfToken' => $_SESSION['csrf_token'],
 			'cspNonce' => $this->app->get('csp_nonce'),
 		]);
+	}
+
+	public function updatePreferences(): void
+	{
+		Auth::requireLogin();
+		$user = Auth::user();
+		if ($user === null) {
+			return;
+		}
+
+		if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+			$this->app->response()->status(403);
+			http_response_code(403);
+			echo 'Votre session a expiré. Veuillez actualiser la page.';
+			return;
+		}
+
+		$language = is_string($_POST['language'] ?? null) ? $_POST['language'] : '';
+		if (!in_array($language, UserPreference::LANGUAGES, true)) {
+			Flash::set('error', 'La langue sélectionnée est invalide.');
+			$this->app->redirect('/profile');
+			return;
+		}
+
+		$notificationsEnabled = ($_POST['notifications_enabled'] ?? null) === '1';
+		$_SESSION['preferences'] = UserPreference::save(
+			(int) $user['id'],
+			$language,
+			$notificationsEnabled
+		);
+		Flash::set('success', 'Vos préférences ont été enregistrées.');
+		$this->app->redirect('/profile');
 	}
 
 	public function update(): void
