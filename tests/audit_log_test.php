@@ -25,12 +25,12 @@ Flight::register('db', PDO::class, ['sqlite::memory:'], static function (PDO $pd
 $db = Flight::db();
 $db->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
 DatabaseMigrations::apply($db);
-expect((int) $db->query('PRAGMA user_version')->fetchColumn() === 3, 'The audit migration should set schema version 3.');
+expect((int) $db->query('PRAGMA user_version')->fetchColumn() === 4, 'The status-history migration should set schema version 4.');
 
 $legacyDb = new PDO('sqlite::memory:');
-$legacyDb->exec("CREATE TABLE users (id INTEGER PRIMARY KEY); PRAGMA user_version = 2");
+$legacyDb->exec("CREATE TABLE users (id INTEGER PRIMARY KEY); CREATE TABLE orders (id INTEGER PRIMARY KEY); PRAGMA user_version = 2");
 DatabaseMigrations::apply($legacyDb);
-expect((int) $legacyDb->query('PRAGMA user_version')->fetchColumn() === 3, 'An existing version 2 database should migrate to version 3.');
+expect((int) $legacyDb->query('PRAGMA user_version')->fetchColumn() === 4, 'An existing version 2 database should migrate to version 4.');
 expect((bool) $legacyDb->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'audit_logs'")->fetchColumn(), 'The migration should create the audit table for existing databases.');
 
 $db->exec("INSERT INTO users (name, email, password_hash, role) VALUES ('Admin', 'admin@test.local', 'hash', 'administrateur')");

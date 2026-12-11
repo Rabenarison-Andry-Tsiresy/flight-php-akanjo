@@ -36,6 +36,10 @@ La page `/admin/journal`, réservée aux administrateurs, permet de consulter et
 
 Les tests ciblés du journal et de sa migration se lancent avec `php tests/audit_log_test.php`.
 
+L’historique de statut des commandes est conservé dans `order_status_history`, avec les statuts précédent et nouveau, la date et l’identifiant de l’acteur lorsqu’il est connu. Une commande suit les transitions `en_attente` → `payee` → `livree`; une commande en attente peut également être annulée. Les commandes annulées ou livrées ne peuvent pas changer à nouveau de statut. Le journal est créé automatiquement dans la transaction de la commande et son historique est visible depuis ses détails. Le suivi commence avec cette version; les changements antérieurs ne sont pas reconstruits. La migration de la table est appliquée automatiquement au démarrage.
+
+Les tests ciblés des transitions et de l’historique des commandes se lancent avec `php tests/order_status_history_test.php`.
+
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
 
 This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.

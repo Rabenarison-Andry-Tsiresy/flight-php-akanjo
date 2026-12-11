@@ -193,6 +193,8 @@ class CheckoutController
 			'cspNonce' => $this->app->get('csp_nonce'),
 			'order' => $order,
 			'lines' => OrderLine::byOrder((int) $id),
+			'statusHistory' => Order::statusHistoryForOrder((int) $id),
+			'statusLabels' => Order::STATUS_LABELS,
 			'cartClearFailed' => ($_GET['cart_clear_failed'] ?? '') === '1',
 		]);
 	}

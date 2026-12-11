@@ -90,6 +90,42 @@ class DatabaseMigrations
 				throw $exception;
 			}
 		}
+
+		$version = (int) $db->query('PRAGMA user_version')->fetchColumn();
+		if ($version < 4) {
+			$db->beginTransaction();
+			try {
+				$db->exec(
+					"CREATE TABLE IF NOT EXISTS order_status_history (
+						id INTEGER PRIMARY KEY AUTOINCREMENT,
+						order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
+						old_status TEXT CHECK (old_status IS NULL OR old_status IN (
+							'en_attente',
+							'payee',
+							'livree',
+							'annulee'
+						)),
+						new_status TEXT NOT NULL CHECK (new_status IN (
+							'en_attente',
+							'payee',
+							'livree',
+							'annulee'
+						)),
+						changed_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+						changed_at TEXT NOT NULL DEFAULT (datetime('now'))
+					)"
+				);
+				$db->exec('CREATE INDEX IF NOT EXISTS idx_order_status_history_order ON order_status_history(order_id, id)');
+				$db->exec('CREATE INDEX IF NOT EXISTS idx_order_status_history_actor ON order_status_history(changed_by_user_id)');
+				$db->exec('PRAGMA user_version = 4');
+				$db->commit();
+			} catch (Throwable $exception) {
+				if ($db->inTransaction()) {
+					$db->rollBack();
+				}
+				throw $exception;
+			}
+		}
 	}
 
 	private static function migrateUserRoles(PDO $db): void

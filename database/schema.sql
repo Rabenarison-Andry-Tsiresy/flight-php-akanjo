@@ -62,6 +62,19 @@ CREATE TABLE order_lines (
     unit_price INTEGER NOT NULL CHECK (unit_price >= 0)  -- prix figé au moment de la vente
 );
 
+CREATE TABLE order_status_history (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id          INTEGER NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
+    old_status        TEXT CHECK (old_status IS NULL OR old_status IN (
+                          'en_attente', 'payee', 'livree', 'annulee'
+                      )),
+    new_status        TEXT NOT NULL CHECK (new_status IN (
+                          'en_attente', 'payee', 'livree', 'annulee'
+                      )),
+    changed_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    changed_at        TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE audit_logs (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     actor_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -81,6 +94,8 @@ CREATE TABLE audit_logs (
 CREATE INDEX idx_products_category ON products(category_id);
 CREATE INDEX idx_orders_customer   ON orders(customer_id);
 CREATE INDEX idx_lines_order       ON order_lines(order_id);
+CREATE INDEX idx_order_status_history_order ON order_status_history(order_id, id);
+CREATE INDEX idx_order_status_history_actor ON order_status_history(changed_by_user_id);
 CREATE INDEX idx_audit_logs_created_at ON audit_logs(created_at DESC);
 CREATE INDEX idx_audit_logs_action ON audit_logs(action);
 CREATE INDEX idx_audit_logs_entity ON audit_logs(entity_type, entity_id);
