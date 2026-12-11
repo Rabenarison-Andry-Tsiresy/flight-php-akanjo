@@ -30,6 +30,12 @@ La page `/cart` permet d’ajouter, retirer et modifier les quantités de produi
 
 La page `/checkout`, réservée aux utilisateurs connectés, affiche le récapitulatif du panier et les informations du client. Elle permet de saisir ou de réutiliser le téléphone et l’adresse de livraison; le paiement est fixé à la livraison. `POST /api/checkout` valide les données avec CSRF, revérifie les prix et le stock côté serveur, puis enregistre la commande et décrémente le stock dans une transaction. La confirmation est accessible uniquement au compte propriétaire et le panier local est vidé après réussite. La page `/orders` affiche l’historique, les détails et les statuts du compte connecté. Une commande peut être annulée tant qu’elle est en attente; le stock est alors rétabli dans la même transaction. Les changements de schéma SQLite sont appliqués automatiquement au démarrage de l’application.
 
+## Traçabilité
+
+La page `/admin/journal`, réservée aux administrateurs, permet de consulter et filtrer les connexions échouées, suppressions de produits et de comptes, suppressions définitives de catégories et changements de rôle. Les événements sensibles sont enregistrés avec leur date, l’identifiant de l’auteur lorsqu’il est connu, l’entité concernée et des métadonnées limitées. Les mots de passe, adresses e-mail et autres données de formulaire ne sont pas conservés. La migration de la table `audit_logs` est appliquée automatiquement au démarrage.
+
+Les tests ciblés du journal et de sa migration se lancent avec `php tests/audit_log_test.php`.
+
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
 
 This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.

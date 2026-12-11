@@ -6,6 +6,7 @@ use app\models\User;
 use app\Helpers\Auth;
 use app\Helpers\Csrf;
 use app\Helpers\Flash;
+use app\models\AuditLog;
 use flight\Engine;
 use PDOException;
 
@@ -35,12 +36,14 @@ class AuthController
 		$email = strtolower(trim((string) ($_POST['email'] ?? '')));
 		$password = (string) ($_POST['password'] ?? '');
 		if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+			AuditLog::record('login_failed', null, 'user', null, ['reason' => 'invalid_input']);
 			$this->renderForm('login', 'Veuillez saisir une adresse e-mail et un mot de passe valides.', ['email' => $email]);
 			return;
 		}
 
 		$user = User::findByEmail($email);
 		if (!$user || !password_verify($password, $user['password_hash'])) {
+			AuditLog::record('login_failed', null, 'user', null, ['reason' => 'invalid_credentials']);
 			$this->renderForm('login', 'Adresse e-mail ou mot de passe incorrect.', ['email' => $email]);
 			return;
 		}

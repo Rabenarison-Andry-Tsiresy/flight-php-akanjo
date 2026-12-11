@@ -56,6 +56,40 @@ class DatabaseMigrations
 				throw new \RuntimeException('User role migration left invalid foreign-key references.');
 			}
 		}
+
+		$version = (int) $db->query('PRAGMA user_version')->fetchColumn();
+		if ($version < 3) {
+			$db->beginTransaction();
+			try {
+				$db->exec(
+					"CREATE TABLE IF NOT EXISTS audit_logs (
+						id INTEGER PRIMARY KEY AUTOINCREMENT,
+						actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+						action TEXT NOT NULL CHECK (action IN (
+							'login_failed',
+							'product_deleted',
+							'user_deleted',
+							'user_role_changed',
+							'category_deleted'
+						)),
+						entity_type TEXT NOT NULL CHECK (entity_type IN ('user', 'product', 'category')),
+						entity_id INTEGER,
+						details TEXT NOT NULL DEFAULT '{}',
+						created_at TEXT NOT NULL DEFAULT (datetime('now'))
+					)"
+				);
+				$db->exec('CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at DESC)');
+				$db->exec('CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs(action)');
+				$db->exec('CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id)');
+				$db->exec('PRAGMA user_version = 3');
+				$db->commit();
+			} catch (Throwable $exception) {
+				if ($db->inTransaction()) {
+					$db->rollBack();
+				}
+				throw $exception;
+			}
+		}
 	}
 
 	private static function migrateUserRoles(PDO $db): void

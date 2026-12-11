@@ -98,6 +98,11 @@
 		</section>
 
 		<?php if ($isAdmin): ?>
+			<section class="management-section" aria-labelledby="audit-title">
+				<h2 id="audit-title">Traçabilité</h2>
+				<p>Consultez les connexions échouées et les actions sensibles.</p>
+				<p><a href="/admin/journal">Ouvrir le journal d’audit</a></p>
+			</section>
 			<section class="management-section" aria-labelledby="users-title">
 				<h2 id="users-title">Comptes actifs</h2>
 				<?php if (!$users): ?>

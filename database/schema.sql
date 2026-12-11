@@ -62,8 +62,27 @@ CREATE TABLE order_lines (
     unit_price INTEGER NOT NULL CHECK (unit_price >= 0)  -- prix figé au moment de la vente
 );
 
+CREATE TABLE audit_logs (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    action      TEXT NOT NULL CHECK (action IN (
+                  'login_failed',
+                  'product_deleted',
+                  'user_deleted',
+                  'user_role_changed',
+                  'category_deleted'
+                )),
+    entity_type TEXT NOT NULL CHECK (entity_type IN ('user', 'product', 'category')),
+    entity_id   INTEGER,
+    details     TEXT NOT NULL DEFAULT '{}',
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX idx_products_category ON products(category_id);
 CREATE INDEX idx_orders_customer   ON orders(customer_id);
 CREATE INDEX idx_lines_order       ON order_lines(order_id);
+CREATE INDEX idx_audit_logs_created_at ON audit_logs(created_at DESC);
+CREATE INDEX idx_audit_logs_action ON audit_logs(action);
+CREATE INDEX idx_audit_logs_entity ON audit_logs(entity_type, entity_id);
 CREATE UNIQUE INDEX idx_customers_user_id_active
     ON customers(user_id) WHERE user_id IS NOT NULL AND deleted_at IS NULL;

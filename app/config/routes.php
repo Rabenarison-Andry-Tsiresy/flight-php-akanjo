@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\AuditLogController;
 use app\controllers\AuthController;
 use app\controllers\CartController;
 use app\controllers\CheckoutController;
@@ -40,6 +41,7 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/orders', [OrderHistoryController::class, 'show']);
 	$router->post('/api/orders/@id:[0-9]+/cancel', [OrderHistoryController::class, 'cancel']);
 	$router->get('/gestion', [ManagementController::class, 'show']);
+	$router->get('/admin/journal', [AuditLogController::class, 'show']);
 	$router->post('/gestion/produits', [ManagementController::class, 'createProduct']);
 	$router->post('/gestion/produits/@id:[0-9]+/modifier', [ManagementController::class, 'updateProduct']);
 	$router->post('/gestion/produits/@id:[0-9]+/supprimer', [ManagementController::class, 'deleteProduct']);

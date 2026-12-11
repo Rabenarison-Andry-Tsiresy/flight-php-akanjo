@@ -62,11 +62,28 @@ class Category
     // Refuse si des produits (même supprimés logiquement) y sont rattachés : renvoie false
     public static function delete(int $id): bool
     {
+        $db = Flight::db();
         $stmt = Flight::db()->prepare('SELECT COUNT(*) FROM products WHERE category_id = ?');
         $stmt->execute([$id]);
         if ((int) $stmt->fetchColumn() > 0) return false;
 
-        Flight::db()->prepare('DELETE FROM categories WHERE id = ?')->execute([$id]);
-        return true;
+        $actorId = filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $db->beginTransaction();
+        try {
+            $delete = $db->prepare('DELETE FROM categories WHERE id = ?');
+            $delete->execute([$id]);
+            if ($delete->rowCount() !== 1) {
+                $db->rollBack();
+                return false;
+            }
+            \app\models\AuditLog::record('category_deleted', $actorId === false ? null : $actorId, 'category', $id, ['deletion' => 'permanent']);
+            $db->commit();
+            return true;
+        } catch (\Throwable $exception) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $exception;
+        }
     }
 }
