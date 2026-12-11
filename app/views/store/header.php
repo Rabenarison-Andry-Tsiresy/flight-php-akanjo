@@ -5,6 +5,8 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 	<span>Une sélection pensée pour mieux choisir, et mieux porter.</span>
 	<a href="/catalogue">Découvrir la boutique <span aria-hidden="true">→</span></a>
 </div>
+<div class="connection-status" id="connection-status" role="status" aria-live="polite" hidden></div>
+<script src="/assets/network-status.js" nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>"></script>
 <header class="site-header">
 	<div class="site-header-inner">
 		<nav class="main-nav" id="main-navigation" aria-label="Navigation principale">

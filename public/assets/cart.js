@@ -176,54 +176,81 @@
 	}
 
 	function validateCart(items, successMessage) {
-		setBusy(true);
-		hideMessage();
-
-		var request = new XMLHttpRequest();
-		request.open('POST', form.action, true);
-		request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
-		request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-		request.onload = function () {
-			setBusy(false);
-			var response;
-			try {
-				response = JSON.parse(request.responseText);
-			} catch (error) {
-				showMessage('La réponse du serveur est invalide. Veuillez réessayer.', 'error');
-				return;
-			}
-
-			if (request.status < 200 || request.status >= 300 || !response.success) {
-				showMessage(response.message || 'Impossible de vérifier le panier. Veuillez réessayer.', 'error');
-				return;
-			}
-
-			currentItems = items;
-			renderCart(response.items, response.total);
-			var saved = saveCart(items);
-			if (response.hasIssues) {
-				var issues = response.items.filter(function (item) { return item.issue; })
-					.map(function (item) { return item.issue; });
-				if (!saved) {
-					issues.push('Le navigateur n’a pas pu conserver ces modifications.');
-				}
-				showMessage(issues.join(' '), 'error');
-				return;
-			}
-
-			if (saved && successMessage) {
-				showMessage(successMessage, 'success');
-			}
-		};
-		request.onerror = function () {
-			setBusy(false);
-			showMessage('Impossible de joindre le serveur pour vérifier le stock.', 'error');
-		};
-
+		var retryItems = items.map(function (item) {
+			return { product_id: item.product_id, quantity: item.quantity };
+		});
 		var data = new URLSearchParams();
 		data.set('csrf_token', form.elements.csrf_token.value);
-		data.set('items', JSON.stringify(items));
-		request.send(data.toString());
+		data.set('items', JSON.stringify(retryItems));
+
+		function handleNetworkFailure(text) {
+			setBusy(false);
+			var saved = saveCart(retryItems);
+			showMessage(text + (saved ? '' : ' Le panier reste affiché, mais le navigateur n’a pas pu le conserver.'), 'error');
+			window.AkanjoNetwork.showRetry(message, sendValidation);
+		}
+
+		function sendValidation() {
+			hideMessage();
+			window.AkanjoNetwork.clearRetry(message);
+			if (!window.AkanjoNetwork.isOnline()) {
+				handleNetworkFailure('Vous êtes hors ligne. Les articles saisis sont conservés; reconnectez-vous pour réessayer.');
+				return;
+			}
+			setBusy(true);
+
+			var request = new XMLHttpRequest();
+			request.open('POST', form.action, true);
+			request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+			request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+			request.timeout = 20000;
+			request.onload = function () {
+				setBusy(false);
+				var response;
+				try {
+					response = JSON.parse(request.responseText);
+				} catch (error) {
+					showMessage('La réponse du serveur est invalide. Vos articles sont conservés; vérifiez votre connexion puis réessayez.', 'error');
+					window.AkanjoNetwork.showRetry(message, sendValidation);
+					return;
+				}
+
+				if (request.status < 200 || request.status >= 300 || !response.success) {
+					showMessage(response.message || 'Impossible de vérifier le panier. Veuillez réessayer.', 'error');
+					if (request.status >= 500) {
+						window.AkanjoNetwork.showRetry(message, sendValidation);
+					}
+					return;
+				}
+
+				window.AkanjoNetwork.clearRetry(message);
+				currentItems = retryItems;
+				renderCart(response.items, response.total);
+				var saved = saveCart(retryItems);
+				if (response.hasIssues) {
+					var issues = response.items.filter(function (item) { return item.issue; })
+						.map(function (item) { return item.issue; });
+					if (!saved) {
+						issues.push('Le navigateur n’a pas pu conserver ces modifications.');
+					}
+					showMessage(issues.join(' '), 'error');
+					return;
+				}
+
+				if (saved && successMessage) {
+					showMessage(successMessage, 'success');
+				}
+			};
+			request.onerror = function () {
+				handleNetworkFailure('Impossible de joindre le serveur. Vos articles sont conservés; vérifiez votre connexion puis réessayez.');
+			};
+			request.ontimeout = function () {
+				handleNetworkFailure('La vérification prend trop de temps. Vos articles sont conservés; vous pouvez réessayer.');
+			};
+			request.send(data.toString());
+		}
+
+		sendValidation();
 	}
 
 	function updateQuantity(productId, quantity) {

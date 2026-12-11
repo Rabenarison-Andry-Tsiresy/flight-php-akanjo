@@ -65,6 +65,7 @@ expectDashboardAlert(Stats::overdueOrderCount(Order::OVERDUE_AFTER_DAYS) === 0, 
 $user = ['id' => $userId, 'name' => 'Test user', 'email' => 'alerts@test.local', 'role' => 'vendeur'];
 $csrfToken = 'test-token';
 $cspNonce = 'test-nonce';
+$productCreateToken = bin2hex(random_bytes(16));
 $messages = [];
 $isAdmin = false;
 $lowStockThreshold = Product::LOW_STOCK_THRESHOLD;

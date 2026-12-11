@@ -1167,6 +1167,48 @@ body {
 	backdrop-filter: blur(14px);
 }
 
+.connection-status {
+	position: sticky;
+	z-index: 19;
+	top: 88px;
+	padding: 10px 18px;
+	background: #fff0ed;
+	color: #793b31;
+	font-size: 13px;
+	font-weight: 700;
+	text-align: center;
+}
+
+.connection-status[data-state="online"] {
+	background: #edf5eb;
+	color: #355b39;
+}
+
+.network-retry-button {
+	min-height: 40px;
+	margin: 0 0 16px;
+	padding: 0 16px;
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	background: var(--accent-dark);
+	color: #fff;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.network-retry-button:disabled {
+	cursor: not-allowed;
+	opacity: .6;
+}
+
+@media (max-width: 760px) {
+	.connection-status {
+		top: 70px;
+	}
+}
+
 .site-header-inner {
 	display: grid;
 	width: min(100%, 1440px);

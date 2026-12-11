@@ -55,6 +55,7 @@
 			<h2 id="create-product-title">Ajouter un vêtement</h2>
 			<form class="management-form product-image-form" data-product-image-form action="/gestion/produits" method="post" enctype="multipart/form-data">
 				<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+				<input type="hidden" name="request_token" value="<?= htmlspecialchars($productCreateToken, ENT_QUOTES, 'UTF-8') ?>">
 				<label for="new-name">Nom</label>
 				<input id="new-name" name="name" type="text" maxlength="120" required>
 				<label for="new-category">Catégorie</label>

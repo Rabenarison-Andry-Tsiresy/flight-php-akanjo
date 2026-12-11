@@ -73,41 +73,66 @@
 
 	function loadProducts() {
 		const query = new URLSearchParams(new FormData(form)).toString();
-		const request = new XMLHttpRequest();
-		request.open('GET', '/api/catalogue' + (query ? '?' + query : ''));
-		request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-		request.onload = function () {
-			let response;
-			try {
-				response = JSON.parse(request.responseText);
-			} catch (error) {
-				showError('La réponse du catalogue est illisible. Veuillez réessayer.');
-				return;
-			}
-			if (request.status < 200 || request.status >= 300) {
-				showError(response.error || 'Impossible de charger le catalogue.');
+		const url = '/api/catalogue' + (query ? '?' + query : '');
+
+		function sendRequest() {
+			window.AkanjoNetwork.clearRetry(errorState);
+			errorState.hidden = true;
+			if (!window.AkanjoNetwork.isOnline()) {
+				showError('Vous êtes hors ligne. Vos filtres sont conservés; reconnectez-vous pour réessayer.');
+				window.AkanjoNetwork.showRetry(errorState, sendRequest);
 				return;
 			}
 
-			errorState.hidden = true;
-			productList.replaceChildren();
-			response.items.forEach(function (product) {
-				productList.appendChild(productCard(product));
-			});
-			summary.textContent = response.total + ' article(s)';
-			emptyState.hidden = response.total > 0;
-			pageInput.value = response.page;
-			pageLabel.textContent = 'Page ' + response.page + ' sur ' + response.pages;
-			previousPage.dataset.page = Math.max(1, response.page - 1);
-			previousPage.disabled = response.page <= 1;
-			nextPage.dataset.page = Math.min(response.pages, response.page + 1);
-			nextPage.disabled = response.page >= response.pages;
-			pagination.hidden = response.pages <= 1;
-		};
-		request.onerror = function () {
-			showError('Une erreur réseau empêche de charger le catalogue.');
-		};
-		request.send();
+			const request = new XMLHttpRequest();
+			request.open('GET', url);
+			request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+			request.timeout = 15000;
+			request.onload = function () {
+				let response;
+				try {
+					response = JSON.parse(request.responseText);
+				} catch (error) {
+					showError('La réponse du catalogue est illisible. Vos filtres sont conservés; réessayez.');
+					window.AkanjoNetwork.showRetry(errorState, sendRequest);
+					return;
+				}
+				if (request.status < 200 || request.status >= 300) {
+					showError(response.error || 'Impossible de charger le catalogue.');
+					if (request.status >= 500) {
+						window.AkanjoNetwork.showRetry(errorState, sendRequest);
+					}
+					return;
+				}
+
+				window.AkanjoNetwork.clearRetry(errorState);
+				errorState.hidden = true;
+				productList.replaceChildren();
+				response.items.forEach(function (product) {
+					productList.appendChild(productCard(product));
+				});
+				summary.textContent = response.total + ' article(s)';
+				emptyState.hidden = response.total > 0;
+				pageInput.value = response.page;
+				pageLabel.textContent = 'Page ' + response.page + ' sur ' + response.pages;
+				previousPage.dataset.page = Math.max(1, response.page - 1);
+				previousPage.disabled = response.page <= 1;
+				nextPage.dataset.page = Math.min(response.pages, response.page + 1);
+				nextPage.disabled = response.page >= response.pages;
+				pagination.hidden = response.pages <= 1;
+			};
+			request.onerror = function () {
+				showError('Une erreur réseau empêche de charger le catalogue. Vos filtres sont conservés; réessayez.');
+				window.AkanjoNetwork.showRetry(errorState, sendRequest);
+			};
+			request.ontimeout = function () {
+				showError('Le catalogue met trop de temps à répondre. Vos filtres sont conservés; réessayez.');
+				window.AkanjoNetwork.showRetry(errorState, sendRequest);
+			};
+			request.send();
+		}
+
+		sendRequest();
 	}
 
 	form.addEventListener('submit', function (event) {
