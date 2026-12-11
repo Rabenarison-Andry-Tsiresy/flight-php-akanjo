@@ -116,9 +116,11 @@ CREATE TABLE audit_logs (
                   'product_deleted',
                   'user_deleted',
                   'user_role_changed',
-                  'category_deleted'
+                  'category_deleted',
+                  'entity_restored',
+                  'entity_permanently_deleted'
                 )),
-    entity_type TEXT NOT NULL CHECK (entity_type IN ('user', 'product', 'category')),
+    entity_type TEXT NOT NULL CHECK (entity_type IN ('user', 'product', 'customer', 'category')),
     entity_id   INTEGER,
     details     TEXT NOT NULL DEFAULT '{}',
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))

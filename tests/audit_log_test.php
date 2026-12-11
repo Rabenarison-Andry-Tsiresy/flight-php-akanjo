@@ -33,6 +33,30 @@ DatabaseMigrations::apply($legacyDb);
 expect((int) $legacyDb->query('PRAGMA user_version')->fetchColumn() === 8, 'An existing version 2 database should migrate to version 8.');
 expect((bool) $legacyDb->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'audit_logs'")->fetchColumn(), 'The migration should create the audit table for existing databases.');
 
+$forwardDb = new PDO('sqlite::memory:');
+$forwardDb->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$forwardDb->exec(
+	"CREATE TABLE users (id INTEGER PRIMARY KEY);
+	 CREATE TABLE audit_logs (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+		action TEXT NOT NULL CHECK (action IN ('login_failed', 'product_deleted', 'user_deleted', 'user_role_changed', 'category_deleted')),
+		entity_type TEXT NOT NULL CHECK (entity_type IN ('user', 'product', 'category')),
+		entity_id INTEGER,
+		details TEXT NOT NULL DEFAULT '{}',
+		created_at TEXT NOT NULL DEFAULT (datetime('now'))
+	 );
+	 INSERT INTO users (id) VALUES (1);
+	 INSERT INTO audit_logs (actor_id, action, entity_type, entity_id) VALUES (1, 'user_deleted', 'user', 42);
+	 PRAGMA user_version = 8"
+);
+DatabaseMigrations::apply($forwardDb);
+expect((int) $forwardDb->query('PRAGMA user_version')->fetchColumn() === 8, 'The trash schema should not lower a newer database version.');
+expect(
+	(int) $forwardDb->query("SELECT COUNT(*) FROM audit_logs WHERE action = 'user_deleted' AND entity_id = 42")->fetchColumn() === 1,
+	'The trash migration should preserve existing audit entries.'
+);
+
 $traceBranchDb = new PDO('sqlite::memory:');
 $traceBranchDb->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $traceBranchDb->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
