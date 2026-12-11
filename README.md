@@ -27,6 +27,7 @@ La page `/profile`, réservée aux utilisateurs connectés, affiche les informat
 `/forgot-password` lance la réinitialisation du mot de passe. Les jetons aléatoires sont stockés sous forme de SHA-256, expirent après une heure et sont invalidés après utilisation. Les réponses aux demandes de réinitialisation ne révèlent pas si l’adresse existe. Les demandes de réinitialisation et de vérification sont limitées à trois par adresse/IP par heure; les confirmations sont limitées à dix par IP par heure.
 
 Les liens sont simulés par défaut hors production et écrits dans `app/log/auth-mail.log`. Pour envoyer de vrais e-mails, définir `APP_ENV=production`, `APP_URL` (URL absolue du site) et `AUTH_MAIL_FROM` (adresse d’expédition valide); le transport PHP `mail()` sera utilisé. `AUTH_MAIL_MODE=simulated` force le mode simulé, et `AUTH_MAIL_MODE=mail` force l’envoi réel.
+En développement, si le site est ouvert sur `localhost` ou `127.0.0.1`, les liens reprennent le port local utilisé; pour tout autre hôte, définir `APP_URL`.
 
 Les migrations mettent les comptes déjà présents à l’état vérifié afin de préserver leur accès; les nouveaux comptes doivent suivre le lien envoyé après inscription. Les changements de schéma SQLite sont appliqués automatiquement au démarrage.
 

@@ -6,6 +6,7 @@ use app\Helpers\DatabaseMigrations;
 use app\models\EmailVerification;
 use app\models\PasswordReset;
 use app\models\User;
+use app\Helpers\AuthEmail;
 use app\Helpers\AuthRateLimiter;
 
 function expect(bool $condition, string $message): void
@@ -28,6 +29,13 @@ $db->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
 $legacyUser = $db->prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)');
 $legacyUser->execute(['Legacy user', 'legacy@example.test', password_hash('OldPassword123', PASSWORD_DEFAULT)]);
 DatabaseMigrations::apply($db);
+
+putenv('APP_ENV=development');
+putenv('APP_URL');
+$_SERVER['HTTP_HOST'] = 'localhost:8080';
+expect(AuthEmail::applicationUrl('/email/verify') === 'http://localhost:8080/email/verify', 'Local verification links must use the active localhost port.');
+$_SERVER['HTTP_HOST'] = 'attacker.example';
+expect(AuthEmail::applicationUrl('/email/verify') === 'http://localhost:8000/email/verify', 'Untrusted hosts must not be used to build verification links.');
 
 expect(User::findByEmail('legacy@example.test')['email_verified_at'] !== null, 'Existing accounts should remain verified after migration.');
 

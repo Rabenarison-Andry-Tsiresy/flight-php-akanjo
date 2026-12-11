@@ -3,6 +3,7 @@ $isRegister = $mode === 'register';
 $isForgotPassword = $mode === 'forgot-password';
 $isResetPassword = $mode === 'reset-password';
 $isVerificationResend = $mode === 'verify-email-resend';
+$showsPassword = !$isForgotPassword && !$isVerificationResend;
 $isPasswordForm = $isForgotPassword || $isResetPassword || $isVerificationResend;
 $title = $isRegister
 	? 'Créer un compte'
@@ -73,7 +74,7 @@ $title = $isRegister
 					<input id="email" name="email" type="email" autocomplete="email" required value="<?= htmlspecialchars($values['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 				<?php endif; ?>
 
-				<?php if (!$isForgotPassword): ?>
+				<?php if ($showsPassword): ?>
 					<label for="password">Mot de passe</label>
 					<input id="password" name="password" type="password" autocomplete="<?= $isRegister || $isResetPassword ? 'new-password' : 'current-password' ?>" <?= $isRegister || $isResetPassword ? 'minlength="8"' : '' ?> required>
 				<?php endif; ?>
@@ -86,7 +87,13 @@ $title = $isRegister
 					<?php endif; ?>
 				<?php endif; ?>
 
-				<button type="submit"><?= $isRegister ? 'Créer mon compte' : ($isForgotPassword ? 'Envoyer le lien' : ($isResetPassword ? 'Modifier le mot de passe' : 'Se connecter')) ?></button>
+				<button type="submit"><?= $isRegister
+					? 'Créer mon compte'
+					: ($isForgotPassword
+						? 'Envoyer le lien'
+						: ($isResetPassword
+							? 'Modifier le mot de passe'
+							: ($isVerificationResend ? 'Renvoyer le lien' : 'Se connecter'))) ?></button>
 			</form>
 
 			<?php if (!$isRegister && $showTestAccounts): ?>

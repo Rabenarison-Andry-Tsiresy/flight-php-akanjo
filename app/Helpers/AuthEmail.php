@@ -42,7 +42,18 @@ class AuthEmail
 		if ($environment === 'production' && ($configuredUrl === false || trim($configuredUrl) === '')) {
 			throw new RuntimeException('APP_URL must be configured in production.');
 		}
-		$baseUrl = rtrim((string) ($configuredUrl ?: 'http://localhost:8000'), '/');
+		if ($configuredUrl === false || trim($configuredUrl) === '') {
+			$requestHost = (string) ($_SERVER['HTTP_HOST'] ?? '');
+			if (preg_match('/\A(?:localhost|127\.0\.0\.1)(?::([1-9][0-9]{0,4}))?\z/i', $requestHost, $matches)
+				&& (!isset($matches[1]) || (int) $matches[1] <= 65535)
+			) {
+				$scheme = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
+				$configuredUrl = $scheme . '://' . $requestHost;
+			} else {
+				$configuredUrl = 'http://localhost:8000';
+			}
+		}
+		$baseUrl = rtrim($configuredUrl, '/');
 		if (!filter_var($baseUrl, FILTER_VALIDATE_URL) || !in_array(parse_url($baseUrl, PHP_URL_SCHEME), ['http', 'https'], true)) {
 			throw new RuntimeException('APP_URL must be an absolute HTTP or HTTPS URL.');
 		}
