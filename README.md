@@ -57,6 +57,8 @@ La page `/admin/journal`, réservée aux administrateurs, permet de consulter et
 
 Les tests ciblés du journal et de sa migration se lancent avec `php tests/audit_log_test.php`.
 
+La page `/admin/corbeille`, réservée aux administrateurs, liste les produits, comptes et clients supprimés logiquement avec leur date, et permet de les restaurer ou de les supprimer définitivement. La corbeille n’est pas purgée automatiquement : les éléments y restent tant qu’un administrateur ne les restaure ou ne les supprime. Une restauration ne modifie pas les données liées; la photo d’un produit est conservée. Une suppression définitive est refusée si l’élément est encore référencé par une commande. Les restaurations et suppressions définitives sont inscrites dans le journal d’audit. Le test simple du module se lance avec `php tests/trash_test.php`.
+
 L’historique de statut des commandes est conservé dans `order_status_history`, avec les statuts précédent et nouveau, la date et l’identifiant de l’acteur lorsqu’il est connu. Une commande suit les transitions `en_attente` → `payee` → `livree`; une commande en attente peut également être annulée. Les commandes annulées ou livrées ne peuvent pas changer à nouveau de statut. Le journal est créé automatiquement dans la transaction de la commande et son historique est visible depuis ses détails. Le suivi commence avec cette version; les changements antérieurs ne sont pas reconstruits. La migration de la table est appliquée automatiquement au démarrage.
 
 Les tests ciblés des transitions et de l’historique des commandes se lancent avec `php tests/order_status_history_test.php`.

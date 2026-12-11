@@ -10,6 +10,7 @@ use app\controllers\OrderHistoryController;
 use app\controllers\ProfileController;
 use app\controllers\ProductController;
 use app\controllers\StoreController;
+use app\controllers\TrashController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -49,6 +50,9 @@ $router->group('', function(Router $router) use ($app) {
 	$router->post('/api/orders/@id:[0-9]+/cancel', [OrderHistoryController::class, 'cancel']);
 	$router->get('/gestion', [ManagementController::class, 'show']);
 	$router->get('/admin/journal', [AuditLogController::class, 'show']);
+	$router->get('/admin/corbeille', [TrashController::class, 'show']);
+	$router->post('/admin/corbeille/@type/@id:[0-9]+/restaurer', [TrashController::class, 'restore']);
+	$router->post('/admin/corbeille/@type/@id:[0-9]+/supprimer-definitivement', [TrashController::class, 'permanentlyDelete']);
 	$router->post('/gestion/produits', [ManagementController::class, 'createProduct']);
 	$router->post('/gestion/produits/@id:[0-9]+/modifier', [ManagementController::class, 'updateProduct']);
 	$router->post('/gestion/produits/@id:[0-9]+/supprimer', [ManagementController::class, 'deleteProduct']);

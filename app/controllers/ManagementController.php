@@ -158,11 +158,7 @@ class ManagementController
 			return;
 		}
 
-		$message = 'Le vêtement a été retiré du catalogue.';
-		if (!empty($product['image_path'])) {
-			$message = $this->deleteImageIfUnreferenced($product['image_path'], $message);
-		}
-		Flash::set('success', $message);
+		Flash::set('success', 'Le vêtement a été retiré du catalogue. Sa photo est conservée pendant son séjour dans la corbeille.');
 		$this->redirect();
 	}
 

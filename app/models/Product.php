@@ -230,7 +230,7 @@ class Product
     public static function softDelete(int $id): bool
     {
         $stmt = Flight::db()->prepare(
-            "UPDATE products SET deleted_at = datetime('now'), image_path = NULL WHERE id = ? AND deleted_at IS NULL"
+            "UPDATE products SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL"
         );
         $stmt->execute([$id]);
         return $stmt->rowCount() === 1;

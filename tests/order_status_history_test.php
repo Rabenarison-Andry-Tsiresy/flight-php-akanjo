@@ -23,12 +23,12 @@ Flight::register('db', PDO::class, ['sqlite::memory:'], static function (PDO $pd
 $db = Flight::db();
 $db->exec(file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
 DatabaseMigrations::apply($db);
-expectStatusHistory((int) $db->query('PRAGMA user_version')->fetchColumn() === 6, 'The merged schema migrations should set version 6.');
+expectStatusHistory((int) $db->query('PRAGMA user_version')->fetchColumn() === 7, 'The merged schema migrations should set version 7.');
 
 $legacyDb = new PDO('sqlite::memory:');
 $legacyDb->exec('CREATE TABLE users (id INTEGER PRIMARY KEY); CREATE TABLE orders (id INTEGER PRIMARY KEY); CREATE TABLE products (id INTEGER PRIMARY KEY); PRAGMA user_version = 3');
 DatabaseMigrations::apply($legacyDb);
-expectStatusHistory((int) $legacyDb->query('PRAGMA user_version')->fetchColumn() === 6, 'A version 3 database should migrate to version 6.');
+expectStatusHistory((int) $legacyDb->query('PRAGMA user_version')->fetchColumn() === 7, 'A version 3 database should migrate to version 7.');
 
 $db->exec("INSERT INTO users (name, email, password_hash) VALUES ('Customer', 'customer@test.local', 'hash')");
 $userId = (int) $db->lastInsertId();

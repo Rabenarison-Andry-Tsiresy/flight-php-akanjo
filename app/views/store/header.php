@@ -28,6 +28,7 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 				<?php endif; ?>
 				<?php if ($user['role'] === 'administrateur'): ?>
 					<a class="header-manage" href="/admin/journal">Journal</a>
+					<a class="header-manage" href="/admin/corbeille">Corbeille</a>
 				<?php endif; ?>
 				<form method="post" action="/logout">
 					<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
