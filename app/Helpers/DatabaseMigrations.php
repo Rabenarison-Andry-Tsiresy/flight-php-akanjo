@@ -56,6 +56,63 @@ class DatabaseMigrations
 				throw new \RuntimeException('User role migration left invalid foreign-key references.');
 			}
 		}
+
+		$version = (int) $db->query('PRAGMA user_version')->fetchColumn();
+		if ($version < 3) {
+			$db->beginTransaction();
+			try {
+				$db->exec(
+					'CREATE TABLE IF NOT EXISTS password_reset_tokens (
+						user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+						token_hash TEXT NOT NULL UNIQUE,
+						expires_at INTEGER NOT NULL,
+						created_at INTEGER NOT NULL
+					)'
+				);
+				$db->exec(
+					'CREATE TABLE IF NOT EXISTS auth_rate_limits (
+						action TEXT NOT NULL,
+						subject_hash TEXT NOT NULL,
+						window_started_at INTEGER NOT NULL,
+						attempts INTEGER NOT NULL,
+						PRIMARY KEY (action, subject_hash)
+					)'
+				);
+				$db->exec('PRAGMA user_version = 3');
+				$db->commit();
+			} catch (Throwable $exception) {
+				if ($db->inTransaction()) {
+					$db->rollBack();
+				}
+				throw $exception;
+			}
+		}
+
+		$version = (int) $db->query('PRAGMA user_version')->fetchColumn();
+		if ($version < 4) {
+			$db->beginTransaction();
+			try {
+				self::addColumn($db, 'users', 'email_verified_at', 'TEXT');
+				self::addColumn($db, 'users', 'pending_email', 'TEXT');
+				$db->exec("UPDATE users SET email_verified_at = datetime('now') WHERE email_verified_at IS NULL");
+				$db->exec(
+					'CREATE TABLE IF NOT EXISTS email_verification_tokens (
+						user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+						target_email TEXT NOT NULL,
+						token_hash TEXT NOT NULL UNIQUE,
+						expires_at INTEGER NOT NULL,
+						created_at INTEGER NOT NULL
+					)'
+				);
+				$db->exec('PRAGMA user_version = 4');
+				$db->commit();
+			} catch (Throwable $exception) {
+				if ($db->inTransaction()) {
+					$db->rollBack();
+				}
+				throw $exception;
+			}
+		}
 	}
 
 	private static function migrateUserRoles(PDO $db): void

@@ -24,7 +24,10 @@
 				<div>
 					<span class="profile-label">Adresse e-mail</span>
 					<p><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></p>
-					<small>L’adresse e-mail ne peut pas être modifiée sans vérification.</small>
+					<small>L’adresse e-mail actuelle reste active jusqu’à la confirmation de la nouvelle adresse.</small>
+					<?php if (!empty($user['pending_email'])): ?>
+						<small>En attente de confirmation : <?= htmlspecialchars($user['pending_email'], ENT_QUOTES, 'UTF-8') ?></small>
+					<?php endif; ?>
 				</div>
 				<div>
 					<span class="profile-label">Rôle</span>
@@ -42,6 +45,10 @@
 				<label for="name">Nom complet</label>
 				<input id="name" name="name" type="text" maxlength="120" autocomplete="name" required aria-describedby="name-error" value="<?= htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8') ?>">
 				<p class="field-error" id="name-error"></p>
+
+				<label for="email">Adresse e-mail</label>
+				<input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" value="<?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?>">
+				<p class="field-error" id="email-error"></p>
 
 				<p class="message" id="profile-message" role="status" aria-live="polite" hidden></p>
 				<button type="submit">Enregistrer les modifications</button>

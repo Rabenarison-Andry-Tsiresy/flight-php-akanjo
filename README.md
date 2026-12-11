@@ -4,7 +4,7 @@
 
 Initialisez la base SQLite avec `php database/init.php`, puis démarrez l'application avec `composer start`. Cette initialisation recrée `database/app.sqlite` et réinsère les comptes de démonstration définis dans `database/init.php`.
 
-Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par inscription reçoivent le rôle `utilisateur`; les rôles `vendeur` et `administrateur` ne sont pas attribuables depuis le formulaire public. Les comptes de test sont affichés sur la page de connexion en développement/test et peuvent être recréés avec `php database/init.php`.
+Les pages sont disponibles sur `/login` et `/register`. Les comptes créés par inscription reçoivent le rôle `utilisateur`; les rôles `vendeur` et `administrateur` ne sont pas attribuables depuis le formulaire public. Toute inscription doit confirmer son adresse e-mail avant de pouvoir se connecter. Les comptes de test sont affichés sur la page de connexion en développement/test et peuvent être recréés avec `php database/init.php`.
 
 | Rôle | E-mail | Mot de passe |
 | --- | --- | --- |
@@ -20,7 +20,18 @@ Le catalogue reste public. Les fiches produit (`/produits/{id}`) et l'ajout au p
 
 ## Profil client
 
-La page `/profile`, réservée aux utilisateurs connectés, affiche les informations du compte et permet de modifier le nom. La mise à jour utilise une requête XHR vers `POST /api/profile`, avec validation serveur et protection CSRF. L’adresse e-mail et le rôle restent en lecture seule : l’application ne dispose pas encore d’un mécanisme de vérification d’adresse.
+La page `/profile`, réservée aux utilisateurs connectés, affiche les informations du compte et permet de modifier le nom. La mise à jour utilise une requête XHR vers `POST /api/profile`, avec validation serveur et protection CSRF. Une nouvelle adresse e-mail reste en attente jusqu’à sa confirmation; l’adresse actuelle reste active entre-temps. Le lien de vérification peut être renvoyé depuis `/email/verification/resend`.
+
+## Sécurité du compte
+
+`/forgot-password` lance la réinitialisation du mot de passe. Les jetons aléatoires sont stockés sous forme de SHA-256, expirent après une heure et sont invalidés après utilisation. Les réponses aux demandes de réinitialisation ne révèlent pas si l’adresse existe. Les demandes de réinitialisation et de vérification sont limitées à trois par adresse/IP par heure; les confirmations sont limitées à dix par IP par heure.
+
+Les liens sont simulés par défaut hors production et écrits dans `app/log/auth-mail.log`. Pour envoyer de vrais e-mails, définir `APP_ENV=production`, `APP_URL` (URL absolue du site) et `AUTH_MAIL_FROM` (adresse d’expédition valide); le transport PHP `mail()` sera utilisé. `AUTH_MAIL_MODE=simulated` force le mode simulé, et `AUTH_MAIL_MODE=mail` force l’envoi réel.
+En développement, si le site est ouvert sur `localhost` ou `127.0.0.1`, les liens reprennent le port local utilisé; pour tout autre hôte, définir `APP_URL`.
+
+Les migrations mettent les comptes déjà présents à l’état vérifié afin de préserver leur accès; les nouveaux comptes doivent suivre le lien envoyé après inscription. Les changements de schéma SQLite sont appliqués automatiquement au démarrage.
+
+Les tests ciblés du module se lancent avec `php tests/account_security.php` et couvrent les jetons expirés, leur usage unique, le hachage, le changement d’adresse, le maintien des anciens comptes et la limitation des demandes.
 
 ## Panier
 

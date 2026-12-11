@@ -36,6 +36,14 @@ class Auth
             }
             return null;
         }
+        if (empty($user['email_verified_at'])) {
+            unset($_SESSION['user']);
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_regenerate_id(true);
+            }
+            Flash::set('error', 'Veuillez vérifier votre adresse e-mail avant de vous connecter.');
+            return null;
+        }
 
         self::$cachedUser = [
             'id' => (int) $user['id'],

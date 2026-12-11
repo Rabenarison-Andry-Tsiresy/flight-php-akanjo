@@ -10,7 +10,7 @@ class User
 
     public static function find(int $id): ?array
     {
-        $stmt = Flight::db()->prepare('SELECT id, name, email, role, created_at FROM users WHERE id = ? AND deleted_at IS NULL');
+        $stmt = Flight::db()->prepare('SELECT id, name, email, role, created_at, email_verified_at, pending_email FROM users WHERE id = ? AND deleted_at IS NULL');
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;
     }
@@ -28,6 +28,18 @@ class User
         $stmt = Flight::db()->prepare('SELECT COUNT(*) FROM users WHERE email = ? AND id != ?');
         $stmt->execute([$email, $exceptId ?? 0]);
         return (bool) $stmt->fetchColumn();
+    }
+
+    public static function findForVerification(string $email): ?array
+    {
+        $stmt = Flight::db()->prepare(
+            'SELECT id, email, email_verified_at, pending_email
+             FROM users
+             WHERE deleted_at IS NULL
+               AND ((email = ? AND email_verified_at IS NULL) OR pending_email = ?)'
+        );
+        $stmt->execute([$email, $email]);
+        return $stmt->fetch() ?: null;
     }
 
     // Le mot de passe est haché ici : le controller envoie le mot de passe en clair
