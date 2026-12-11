@@ -33,7 +33,17 @@
 			card.href = '/produits/' + encodeURIComponent(product.id);
 		}
 		const art = element('div', 'product-art');
-		art.setAttribute('aria-hidden', 'true');
+		const placeholder = element('div', 'product-art-placeholder');
+		placeholder.setAttribute('aria-hidden', 'true');
+		placeholder.appendChild(element('span', '', 'AKANJO'));
+		art.appendChild(placeholder);
+		if (typeof product.image_path === 'string' && /^\/uploads\/products\/[a-f0-9]{32}\.(?:jpg|png|webp)$/.test(product.image_path)) {
+			const image = element('img', 'product-image');
+			image.src = product.image_path;
+			image.alt = 'Photo de ' + product.name;
+			image.loading = 'lazy';
+			art.appendChild(image);
+		}
 		card.appendChild(art);
 
 		const body = element('div', 'product-card-body');

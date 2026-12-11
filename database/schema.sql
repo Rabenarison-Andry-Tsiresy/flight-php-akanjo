@@ -62,7 +62,8 @@ CREATE TABLE products (
     price       INTEGER NOT NULL CHECK (price >= 0),  -- en Ariary (entier)
     stock       INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     created_at  TEXT NOT NULL DEFAULT (datetime('now')),
-    deleted_at  TEXT
+    deleted_at  TEXT,
+    image_path  TEXT
 );
 
 CREATE TABLE orders (
