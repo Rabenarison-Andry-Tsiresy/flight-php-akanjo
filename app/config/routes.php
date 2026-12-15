@@ -1,5 +1,6 @@
 <?php
 
+use app\api\Reponse;
 use app\controllers\ApiExampleController;
 use app\controllers\AdminDashboardController;
 use app\controllers\AdminCustomersController;
@@ -9,6 +10,7 @@ use app\controllers\AuthController;
 use app\controllers\CategoryManagementController;
 use app\controllers\CartController;
 use app\controllers\CheckoutController;
+use app\controllers\CommandeControllerV1;
 use app\controllers\ManagementController;
 use app\controllers\OrderHistoryController;
 use app\controllers\ProfileController;
@@ -82,6 +84,12 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/produits/@id:[0-9]+', [ProductController::class, 'show']);
 	$router->post('/panier/ajouter/@id:[0-9]+', [ProductController::class, 'addToCart']);
 
+	$router->get('/api/v1/commandes', [CommandeControllerV1::class, 'index']);
+	$router->get('/api/v1/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'show']);
+	$router->post('/api/v1/commandes', [CommandeControllerV1::class, 'create']);
+	$router->put('/api/v1/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'update']);
+	$router->delete('/api/v1/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'destroy']);
+
 	$router->get('/hello-world/@name', function($name) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';
 	});
@@ -93,3 +101,31 @@ $router->group('', function(Router $router) use ($app) {
 	});
 	
 }, [ SecurityHeadersMiddleware::class ]);
+
+$cheminEstApi = static function (): bool {
+	$chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+	return is_string($chemin) && (strpos($chemin, '/api/') === 0 || $chemin === '/api');
+};
+
+$app->map('notFound', static function () use ($app, $cheminEstApi): void {
+	if ($cheminEstApi()) {
+		Reponse::erreur('Ressource introuvable.', 404);
+		return;
+	}
+	$output = '<h1>404 Not Found</h1><h3>The page you have requested could not be found.</h3>';
+	$app->response()->clearBody()->status(404)->write($output)->send();
+});
+
+$app->map('methodNotFound', static function ($route) use ($app, $cheminEstApi): void {
+	if ($cheminEstApi()) {
+		$methodes = is_object($route) && isset($route->methods) ? implode(', ', (array) $route->methods) : '';
+		if ($methodes !== '') {
+			$app->response()->header('Allow', $methodes);
+		}
+		Reponse::erreur('Méthode non autorisée.', 405);
+		return;
+	}
+	$methodes = is_object($route) && isset($route->methods) ? implode(', ', (array) $route->methods) : '';
+	$app->response()->header('Allow', $methodes);
+	$app->halt(405, 'Method Not Allowed. Allowed Methods are: ' . $methodes, empty(getenv('PHPUNIT_TEST')));
+});
