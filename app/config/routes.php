@@ -1,6 +1,7 @@
 <?php
 
 use app\api\Reponse;
+use app\api\DeprecationMiddleware;
 use app\controllers\ApiExampleController;
 use app\controllers\AdminDashboardController;
 use app\controllers\AdminCustomersController;
@@ -85,11 +86,13 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/produits/@id:[0-9]+', [ProductController::class, 'show']);
 	$router->post('/panier/ajouter/@id:[0-9]+', [ProductController::class, 'addToCart']);
 
-	$router->get('/api/v1/commandes', [CommandeControllerV1::class, 'index']);
-	$router->get('/api/v1/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'show']);
-	$router->post('/api/v1/commandes', [CommandeControllerV1::class, 'create']);
-	$router->put('/api/v1/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'update']);
-	$router->delete('/api/v1/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'destroy']);
+	$router->group('/api/v1', function(Router $router) {
+		$router->get('/commandes', [CommandeControllerV1::class, 'index']);
+		$router->get('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'show']);
+		$router->post('/commandes', [CommandeControllerV1::class, 'create']);
+		$router->put('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'update']);
+		$router->delete('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'destroy']);
+	}, [DeprecationMiddleware::class]);
 	$router->get('/api/v2/commandes', [CommandeControllerV2::class, 'index']);
 	$router->get('/api/v2/commandes/@id:[0-9]+', [CommandeControllerV2::class, 'show']);
 

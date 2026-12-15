@@ -10,6 +10,7 @@ require dirname(__DIR__) . '/app/models/OrderLine.php';
 require dirname(__DIR__) . '/app/models/Order.php';
 require dirname(__DIR__) . '/app/models/CommandeModel.php';
 require dirname(__DIR__) . '/app/api/Reponse.php';
+require dirname(__DIR__) . '/app/api/DeprecationMiddleware.php';
 require dirname(__DIR__) . '/app/api/v1/CommandePresenterV1.php';
 require dirname(__DIR__) . '/app/api/v2/CommandePresenterV2.php';
 require dirname(__DIR__) . '/app/api/v2/ReponseV2.php';
@@ -19,6 +20,7 @@ require dirname(__DIR__) . '/app/controllers/CommandeControllerV2.php';
 use App\Helpers\DatabaseMigrations;
 use app\api\v1\CommandePresenterV1;
 use app\api\v2\CommandePresenterV2;
+use app\api\DeprecationMiddleware;
 use app\controllers\CommandeControllerV1;
 use app\controllers\CommandeControllerV2;
 use flight\util\Collection;
@@ -148,5 +150,11 @@ expectV2($status === 404 && ($body['error']['code'] ?? null) === 'not_found', 'U
 
 [$status, $body] = requestV2($controller, [], (string) $pendingId);
 expectV2($status === 200 && ($body['data']['id'] ?? null) === $pendingId, 'The detail route should return the requested order.');
+
+$middleware = new DeprecationMiddleware($app);
+$middleware->before([]);
+expectV2($app->response()->getHeader('Deprecation') === 'true', 'The v1 middleware should add the Deprecation header.');
+expectV2($app->response()->getHeader('Sunset') === DeprecationMiddleware::SUNSET, 'The v1 middleware should add the planned Sunset date.');
+expectV2($app->response()->getHeader('Link') === DeprecationMiddleware::SUCCESSOR_LINK, 'The v1 middleware should link to the replacement API.');
 
 echo "V2 API tests passed ($assertions assertions).\n";
