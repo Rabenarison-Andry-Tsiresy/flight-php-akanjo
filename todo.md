@@ -1,326 +1,162 @@
-# TODO — FASHION STORE
+# TODO — RÉPARTITION DU TP WEBSERVICES REST AVEC VERSIONS
 
-**Backend :** PHP Flight
-**Base de données :** SQLite
-**Frontend :** HTML, CSS, JavaScript natif (XHR)
-
----
-
-## PERSONNE 1 — AUTHENTIFICATION ET BOUTIQUE
-
-### 1. Authentification
-
-- [X]  Créer la page de connexion.
-- [X]  Créer la page d'inscription.
-- [X]  Valider les formulaires.
-- [X]  Implémenter l'inscription avec PHP Flight.
-- [X]  Implémenter la connexion avec PHP Flight.
-- [X]  Gérer les sessions.
-- [X]  Implémenter la déconnexion.
-- [X]  Protéger les pages privées.
-- [X]  Gérer les erreurs d'authentification.
-
-### 2. Accueil et catalogue
-
-- [x]  Créer la page d'accueil.
-- [x]  Afficher les catégories.
-- [x]  Afficher les produits disponibles.
-- [x]  Créer la page catalogue.
-- [x]  Implémenter la recherche avec XHR.
-- [x]  Implémenter les filtres.
-- [x]  Implémenter le tri et la pagination.
-- [x]  Gérer les résultats vides.
-
-### 3. Détails des produits
-
-- [x]  Créer la page de détail d'un produit.
-- [x]  Afficher les informations du produit.
-- [x]  Afficher le prix, la taille, la couleur et le stock.
-- [x]  Gérer les produits indisponibles.
-- [x]  Ajouter le bouton d'ajout au panier.
-
-### 4. Interface boutique
-
-- [X]  Créer la navigation principale.
-- [X]  Créer les composants réutilisables.
-- [X]  Gérer les chargements et les erreurs.
-- [X]  Tester les fonctionnalités de la boutique.
+## 0. Préparation commune
+- [x] Vérifier que l'application FlightPHP fonctionne.
+- [x] Vérifier la connexion à SQLite.
+- [x] Vérifier les routes web existantes.
+- [ ] Créer la branche `etape-1-webservice`.
+- [ ] Créer le tag `v0`.
+- [x] Définir les conventions de réponses JSON.
+- [x] Se mettre d'accord sur les méthodes du modèle partagé.
 
 ---
 
-## PERSONNE 2 — CLIENTS, PANIER ET COMMANDES
+# PERSONNE 1 — Modèle partagé et API REST v1
 
-### 1. Gestion du profil client
-- [x] Créer la page de profil.
-- [x] Afficher les informations du client.
-- [x] Modifier les informations personnelles.
-- [x] Connecter les modifications à PHP Flight avec XHR.
-- [x] Gérer les erreurs de validation.
+## Module A : Extraction du modèle (Partie 1)
+- [x] Analyser les requêtes SQL présentes dans les routes web.
+- [x] Créer `models/CommandeModel.php` (ou le modèle correspondant à la ressource choisie).
+- [x] Déplacer les opérations SQL dans le modèle.
+- [x] Implémenter la méthode `lister()`.
+- [x] Implémenter la méthode `trouver($id)`.
+- [x] Implémenter la méthode `creer($data)`.
+- [x] Implémenter la méthode `modifier($id, $data)`.
+- [x] Implémenter la méthode `supprimer($id)`.
+- [x] Utiliser des requêtes préparées.
+- [x] Modifier les routes web pour utiliser le modèle.
+- [x] Vérifier que les pages HTML fonctionnent comme avant.
 
-### 2. Gestion du panier
-- [x] Créer la page du panier.
-- [x] Ajouter et supprimer des produits.
-- [x] Modifier les quantités.
-- [x] Gérer les tailles et les couleurs.
-- [x] Calculer les sous-totaux et le total.
-- [x] Vérifier la disponibilité du stock.
-- [x] Conserver le panier après fermeture du navigateur.
+## Module B : API REST v1 (Parties 2, 3 et 4)
+- [x] Créer le contrôleur `CommandeControllerV1.php`.
+- [x] Implémenter `GET /api/v1/commandes`.
+- [x] Implémenter `GET /api/v1/commandes/@id`.
+- [x] Gérer les ressources inexistantes avec le code HTTP 404.
+- [x] Créer `api/Reponse.php`.
+- [x] Configurer les réponses JSON pour les routes API inexistantes.
+- [x] Implémenter `POST /api/v1/commandes`.
+- [x] Implémenter `PUT /api/v1/commandes/@id`.
+- [x] Implémenter `DELETE /api/v1/commandes/@id`.
+- [x] Retourner les codes HTTP appropriés : 200, 201, 204, 400 et 404.
+- [x] Ajouter l'en-tête `Location` après une création réussie.
+- [x] Vérifier l'existence d'une ressource avant modification ou suppression.
 
-### 3. Gestion des commandes
-- [x] Créer la page de validation de commande.
-- [x] Afficher le récapitulatif.
-- [x] Récupérer les informations du client.
-- [x] Gérer l'adresse et le téléphone de livraison.
-- [x] Implémenter le paiement à la livraison.
-- [x] Enregistrer la commande avec PHP Flight.
-- [x] Afficher la confirmation de commande.
+## Module C : Validation commune (Partie 5)
+- [x] Ajouter la méthode `valider($data)` dans le modèle.
+- [x] Vérifier les champs obligatoires.
+- [x] Vérifier que le montant est valide et positif ou nul.
+- [x] Vérifier que le statut appartient à la liste autorisée.
+- [ ] Vérifier le format de la date.
+- [ ] Utiliser la même validation dans les formulaires web.
+- [x] Utiliser la même validation dans l'API v1.
+- [x] Respecter le format d'erreur imposé par la v1.
 
-### 4. Historique des commandes
-- [x] Créer la page d'historique.
-- [x] Afficher les commandes du client connecté.
-- [x] Afficher les détails des commandes.
-- [x] Afficher les statuts des commandes.
-- [x] Gérer les commandes annulées.
-- [x] Tester les fonctionnalités des commandes.
-
----
-
-## TÂCHES COMMUNES — PERSONNE 1 + PERSONNE 2
-
-### Intégration et sécurité
-
-- [ ]  Vérifier les routes et les réponses JSON.
-- [ ]  Vérifier les échanges XHR.
-- [ ]  Vérifier les autorisations côté serveur.
-- [ ]  Sécuriser les sessions.
-- [ ]  Vérifier les prix et les stocks côté serveur.
-- [ ]  Utiliser des transactions SQL pour les commandes.
-- [ ]  Vérifier la cohérence des données.
-
-### Tests et finalisation
-
-- [ ]  Tester l'application complète.
-- [ ]  Uniformiser le design.
-- [ ]  Corriger les bugs.
-- [ ]  Vérifier les différents navigateurs et tailles d'écran.
-- [ ]  Rédiger le README.
-- [ ]  Préparer les données de démonstration.
-- [ ]  Préparer la présentation finale.
+## Module D : Tests v1
+- [x] Créer `tests/v1.sh`.
+- [x] Tester la liste des commandes.
+- [x] Tester la lecture d'une commande.
+- [x] Tester une ressource inexistante.
+- [x] Tester la création.
+- [x] Tester une modification.
+- [x] Tester une suppression.
+- [x] Tester une validation incorrecte.
+- [x] Conserver les réponses de référence pour la non-régression.
 
 ---
 
+# PERSONNE 2 — API REST v2, dépréciation et documentation
 
-# RÉPARTITION DES TÂCHES — NIVEAU 3, PARTIE 1
+## Module A : Présentateurs et API v2 (Partie 7)
+- [ ] Créer `api/v1/CommandePresenterV1.php`.
+- [ ] Créer `api/v2/CommandePresenterV2.php`.
+- [ ] Vérifier que le présentateur v1 conserve exactement le format d'origine.
+- [ ] Transformer `date_cmd` en `date_commande` dans la v2.
+- [ ] Transformer `montant` en objet `{valeur, devise}`.
+- [ ] Ajouter l'enveloppe `{data, meta}`.
+- [ ] Créer `api/v2/CommandeControllerV2.php`.
+- [ ] Ajouter les routes `/api/v2/commandes`.
+- [ ] Implémenter la pagination avec `page` et `limite`.
+- [ ] Ajouter le filtre facultatif `statut`.
+- [ ] Implémenter les métadonnées de pagination.
+- [ ] Adapter les réponses d'erreur au format v2.
+- [ ] Ajouter les détails des erreurs champ par champ.
 
-## PERSONNE 1 — SÉCURITÉ DU COMPTE
+## Module B : Dépréciation de la v1 (Partie 8)
+- [ ] Créer `api/DeprecationMiddleware.php`.
+- [ ] Ajouter l'en-tête `Deprecation: true`.
+- [ ] Ajouter l'en-tête `Sunset`.
+- [ ] Ajouter l'en-tête `Link` vers la version de remplacement.
+- [ ] Appliquer le middleware uniquement au groupe `/api/v1`.
+- [ ] Vérifier que les routes v2 ne reçoivent pas ces en-têtes.
+- [ ] Vérifier qu'une version inexistante renvoie une erreur JSON 404.
 
-### 1. Mot de passe oublié
-- [ ] Créer la page de demande de réinitialisation.
-- [ ] Générer un jeton aléatoire sécurisé.
-- [ ] Stocker le jeton sous forme hachée avec une date d'expiration.
-- [ ] Envoyer le lien de réinitialisation (réel ou simulé).
-- [ ] Créer la page de nouveau mot de passe.
-- [ ] Vérifier et invalider le jeton après utilisation.
-- [ ] Afficher un message identique que le compte existe ou non.
-- [ ] Limiter le nombre de demandes de réinitialisation.
+## Module C : Documentation API (Partie 9)
+- [ ] Créer `docs/API.md`.
+- [ ] Documenter toutes les routes de la v1.
+- [ ] Documenter toutes les routes de la v2.
+- [ ] Indiquer les verbes HTTP et les codes de retour.
+- [ ] Ajouter des exemples curl.
+- [ ] Ajouter des exemples de réponses JSON.
+- [ ] Présenter les différences entre v1 et v2.
+- [ ] Documenter la date de dépréciation et la date de retrait.
+- [ ] Rédiger un conseil de migration v1 vers v2 en 5 lignes maximum.
 
-### 2. Vérification de l'adresse e-mail
-- [ ] Ajouter le champ email_verified_at à la base de données.
-- [ ] Générer un jeton de vérification.
-- [ ] Envoyer le lien de vérification à l'inscription.
-- [ ] Permettre le renvoi du lien.
-- [ ] Vérifier le jeton lors de la confirmation.
-- [ ] Limiter les accès tant que l'adresse n'est pas vérifiée.
-- [ ] Gérer le changement d'adresse e-mail avec confirmation.
-
-### 3. Tests du module
-- [ ] Tester les jetons expirés.
-- [ ] Tester les jetons déjà utilisés.
-- [ ] Tester les demandes répétées.
-- [ ] Tester la vérification de l'adresse e-mail.
-- [ ] Documenter les choix de sécurité.
-
----
-
-## PERSONNE 2 — TRAÇABILITÉ ET HISTORIQUE
-
-### 1. Journal des actions sensibles
-- [x] Créer la table AuditLog.
-- [X] Enregistrer les connexions échouées.
-- [X] Enregistrer les suppressions logiques et définitives.
-- [x] Enregistrer les changements de rôle.
-- [x] Enregistrer les informations nécessaires à la traçabilité.
-- [x] Créer la page /admin/journal.
-- [x] Réserver l'accès au journal aux administrateurs.
-- [x] Ajouter la pagination et les filtres.
-- [x] Exclure les données sensibles du journal.
-
-### 2. Historique des changements de statut des commandes
-- [x] Créer la table d'historique des statuts.
-- [x] Enregistrer l'ancien statut et le nouveau statut.
-- [x] Enregistrer l'utilisateur responsable et la date.
-- [x] Enregistrer automatiquement chaque changement.
-- [x] Définir les transitions de statut autorisées.
-- [x] Contrôler les transitions côté serveur.
-- [x] Afficher l'historique dans le détail d'une commande.
-
-### 3. Tests du module
-- [x] Tester l'enregistrement des actions.
-- [x] Tester les accès non autorisés au journal.
-- [x] Tester les filtres et la pagination.
-- [x] Tester les changements de statut autorisés.
-- [x] Tester les changements de statut interdits.
-- [x] Documenter les choix de traçabilité.
+## Module D : Tests v2
+- [ ] Créer `tests/v2.sh`.
+- [ ] Tester la liste avec pagination.
+- [ ] Tester le filtre par statut.
+- [ ] Vérifier les métadonnées.
+- [ ] Vérifier le nouveau format du montant.
+- [ ] Vérifier le nouveau nom du champ date.
+- [ ] Tester les erreurs de validation détaillées.
+- [ ] Tester les ressources inexistantes.
+- [ ] Vérifier les codes HTTP.
 
 ---
 
-## TÂCHES COMMUNES — PERSONNE 1 + PERSONNE 2
+# TRAVAIL COMMUN — Intégration et validation
 
-### Préparation et intégration
-- [ ] Vérifier la validation du niveau 2.
-- [ ] Définir ensemble les modifications du schéma SQLite.
-- [x] Intégrer les modifications dans schema.sql.
-- [ ] Mettre à jour seed.sql.
-- [ ] Intégrer les deux modules dans le projet.
-- [ ] Vérifier les autorisations côté serveur.
-- [ ] Effectuer une revue de code croisée.
+## Partie 6 : Pourquoi versionner ?
+- [ ] Classer les six changements en compatibles ou cassants.
+- [ ] Justifier chaque réponse.
+- [ ] Comparer les stratégies de versionnement.
+- [ ] Expliquer pourquoi le projet utilise la version dans l'URL.
 
-### Tests et livraison
-- [ ] Effectuer les tests de sécurité de la partie 1.
-- [ ] Vérifier les résultats attendus.
-- [ ] Corriger les problèmes détectés.
-- [x] Mettre à jour le README.
-- [ ] Préparer les comptes de démonstration.
-- [ ] Préparer la démonstration finale.
-- [ ] Vérifier le dernier commit Git.
+## Intégration
+- [ ] Vérifier que les pages web utilisent toujours le modèle partagé.
+- [ ] Vérifier que la v1 et la v2 utilisent le même modèle.
+- [ ] Vérifier qu'aucune requête SQL n'est présente dans les contrôleurs API.
+- [ ] Vérifier que les présentateurs sont responsables du format JSON.
+- [ ] Vérifier les routes et les codes HTTP.
+- [ ] Relire le code de l'autre membre.
+- [ ] Fusionner les modifications après validation.
 
----
+## Non-régression
+- [ ] Exécuter `tests/v1.sh` avant les modifications de la v2.
+- [ ] Exécuter `tests/v1.sh` après les modifications de la v2.
+- [ ] Comparer les réponses avec `diff`.
+- [ ] Vérifier que le comportement de la v1 reste identique.
+- [ ] Exécuter `tests/v2.sh`.
+- [ ] Tester les pages HTML après les modifications.
 
-## RÈGLES DE COLLABORATION
-
-- Chaque personne développe son module de bout en bout.
-- Chaque personne travaille sur sa propre branche Git.
-- Les modifications communes de la base de données sont discutées ensemble.
-- Chaque fonctionnalité est testée avant intégration.
-- Les Pull Requests sont relues par l'autre personne.
-- Les deux membres doivent comprendre et savoir expliquer les deux modules.
-
----
-
-# RÉPARTITION DES TÂCHES — NIVEAU 3, PARTIE 2
-
-## PERSONNE 1 — Corbeille et préférences utilisateur
-
-### Module A : Corbeille et restauration
-- [ ] Créer la page de consultation de la corbeille.
-- [ ] Afficher les éléments supprimés à partir de deleted_at.
-- [ ] Ajouter un filtre par type d'élément.
-- [ ] Ajouter une fonctionnalité de restauration.
-- [ ] Ajouter la suppression définitive réservée à l'administrateur.
-- [ ] Enregistrer les restaurations dans le journal des actions.
-- [ ] Enregistrer les suppressions définitives dans le journal.
-- [ ] Définir le comportement des données liées lors d'une restauration.
-- [ ] Définir si la corbeille doit être vidée automatiquement après un délai.
-
-### Module B : Préférences utilisateur
-- [ ] Créer la table UserPreference dans SQLite.
-- [ ] Associer chaque préférence à un utilisateur.
-- [ ] Ajouter le choix de langue (au moins deux langues).
-- [ ] Traduire les principaux libellés de l'application.
-- [ ] Ajouter l'activation/désactivation des notifications.
-- [ ] Enregistrer les préférences côté serveur.
-- [ ] Charger les préférences à la connexion.
-- [ ] Vérifier leur conservation après déconnexion et reconnexion.
-- [ ] Vérifier leur récupération depuis un autre navigateur.
-
-### Tests de la personne 1
-- [ ] Restaurer un élément supprimé.
-- [ ] Vérifier les droits de suppression définitive.
-- [ ] Vérifier la présence des actions dans le journal.
-- [ ] Changer la langue et vérifier les traductions.
-- [ ] Modifier les notifications et vérifier leur persistance.
+## Livraison
+- [ ] Vérifier l'organisation des fichiers.
+- [ ] Vérifier les commits de chaque partie.
+- [ ] Compléter `Suivi-TP-Webservice.md`.
+- [ ] Compléter la section Usage de l'IA.
+- [ ] Compléter les difficultés rencontrées.
+- [ ] Compléter le bilan du binôme.
+- [ ] Vérifier `docs/API.md`.
+- [ ] Poser le tag `v1.0-api`.
+- [ ] Vérifier les livrables finaux.
 
 ---
 
-## PERSONNE 2 — Alertes et gestion de la connexion
+# RÈGLES DE COLLABORATION
 
-### Module A : Alertes du tableau de bord
-- [x] Définir le seuil de stock bas.
-- [x] Définir le critère d'une commande en retard.
-- [x] Créer les requêtes SQL nécessaires aux alertes.
-- [x] Calculer les alertes côté base de données.
-- [x] Afficher une alerte de stock bas.
-- [x] Afficher une alerte de commande en retard.
-- [x] Ajouter un texte et une icône pour chaque alerte.
-- [x] Ajouter un lien vers la liste filtrée correspondante.
-- [x] Vérifier que les alertes se mettent à jour après modification des données.
-
-### Module B : Gestion de la perte de connexion
-- [x] Détecter l'état en ligne/hors ligne du navigateur.
-- [x] Afficher un message clair en cas d'échec réseau.
-- [x] Conserver les données saisies dans les formulaires.
-- [x] Ajouter un bouton pour réessayer l'envoi.
-- [x] Empêcher la création de doublons lors d'un nouvel essai.
-- [x] Gérer les erreurs XHR et les délais d'attente.
-- [x] Afficher un retour clair après une nouvelle tentative.
-
-### Tests de la personne 2
-- [x] Tester une alerte de stock bas.
-- [x] Tester une commande en retard.
-- [x] Vérifier les liens vers les listes filtrées.
-- [x] Simuler une coupure réseau pendant un formulaire.
-- [x] Vérifier que les données saisies sont conservées.
-- [x] Vérifier qu'un nouvel essai ne crée pas de doublon.
-
----
-
-## TRAVAIL COMMUN — Qualité et livraison
-
-### Intégration
-- [ ] Fusionner les branches après revue du code.
-- [ ] Vérifier la compatibilité des modules.
-- [ ] Vérifier les droits d'accès sur chaque nouvelle route.
-- [ ] Mettre à jour schema.sql et seed.sql.
-- [ ] Recréer la base SQLite à partir des scripts.
-- [ ] Vérifier qu'aucun secret n'est présent dans Git.
-
-### Contrôle qualité
-- [ ] Tester les parcours principaux sur ordinateur.
-- [ ] Tester les parcours principaux sur téléphone.
-- [ ] Vérifier les erreurs et les cas limites.
-- [ ] Documenter les fonctionnalités non terminées.
-- [ ] Corriger les bugs bloquants.
-
-### Démonstration finale
-- [ ] Réinitialiser un mot de passe.
-- [ ] Vérifier une adresse e-mail.
-- [ ] Changer le statut d'une commande et consulter son historique.
-- [ ] Supprimer un élément, le restaurer depuis la corbeille.
-- [ ] Montrer une alerte de stock bas.
-- [ ] Changer la langue et vérifier sa persistance.
-- [ ] Consulter le journal en tant qu'administrateur.
-- [ ] Simuler une perte de connexion pendant un envoi.
-- [ ] Mettre à jour le README.
-- [ ] Préparer les comptes de démonstration.
-- [ ] Préparer la note de recherche et les sources.
-- [ ] Préparer le scénario de démonstration.
-
-### Documentation du binôme
-- [ ] Compléter le journal des séances.
-- [ ] Déclarer les usages de l'IA.
-- [ ] Expliquer une erreur ou une réponse inadaptée de l'IA.
-- [ ] Expliquer une notion apprise grâce à l'IA.
-- [ ] Compléter les contributions de chaque membre.
-- [ ] Rédiger le bilan final du projet.
-- [ ] Ajouter l'adresse du dernier commit.
-
----
-
-## RÈGLES DE COLLABORATION
-
-- Chaque membre travaille sur sa propre branche Git.
-- Chaque membre réalise le frontend, le backend et les tests de son module.
-- Les modifications communes de la base de données sont discutées avant intégration.
-- Chaque membre relit et teste le travail de l'autre.
-- Aucun module n'est considéré terminé sans test fonctionnel.
-- Le code généré avec l'IA doit être compris, testé et expliqué par les deux membres.
+- Chaque personne travaille sur sa propre branche.
+- Chaque personne développe et teste son module.
+- Les méthodes du modèle et leurs paramètres sont définis ensemble avant le développement de la v2.
+- La personne 2 ne doit pas modifier le format de sortie de la v1.
+- La personne 1 ne doit pas dupliquer le modèle pour la v2.
+- Chaque personne doit comprendre et expliquer le travail de l'autre.
+- Les commits doivent être clairs et correspondre aux fonctionnalités réalisées.
