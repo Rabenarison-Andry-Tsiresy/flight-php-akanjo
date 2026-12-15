@@ -90,15 +90,15 @@
 - [x] Vérifier qu'une version inexistante renvoie une erreur JSON 404.
 
 ## Module C : Documentation API (Partie 9)
-- [ ] Créer `docs/API.md`.
-- [ ] Documenter toutes les routes de la v1.
-- [ ] Documenter toutes les routes de la v2.
-- [ ] Indiquer les verbes HTTP et les codes de retour.
-- [ ] Ajouter des exemples curl.
-- [ ] Ajouter des exemples de réponses JSON.
-- [ ] Présenter les différences entre v1 et v2.
-- [ ] Documenter la date de dépréciation et la date de retrait.
-- [ ] Rédiger un conseil de migration v1 vers v2 en 5 lignes maximum.
+- [x] Créer `docs/API.md`.
+- [x] Documenter toutes les routes de la v1.
+- [x] Documenter toutes les routes de la v2.
+- [x] Indiquer les verbes HTTP et les codes de retour.
+- [x] Ajouter des exemples curl.
+- [x] Ajouter des exemples de réponses JSON.
+- [x] Présenter les différences entre v1 et v2.
+- [x] Documenter la date de dépréciation et la date de retrait.
+- [x] Rédiger un conseil de migration v1 vers v2 en 5 lignes maximum.
 
 ## Module D : Tests v2
 - [x] Créer `tests/v2.sh`.
