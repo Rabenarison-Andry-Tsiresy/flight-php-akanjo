@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\api\Reponse;
+use app\api\v1\CommandePresenterV1;
 use app\models\CommandeModel;
 use DomainException;
 use flight\Engine;
@@ -20,7 +21,7 @@ class CommandeControllerV1
     public function index(): void
     {
         try {
-            Reponse::ok(CommandeModel::lister());
+            Reponse::ok(CommandePresenterV1::presentCollection(CommandeModel::lister()));
         } catch (Throwable $exception) {
             $this->repondreErreurInterne($exception);
         }
@@ -40,7 +41,7 @@ class CommandeControllerV1
             return;
         }
 
-        Reponse::ok($commande);
+        Reponse::ok(CommandePresenterV1::present($commande));
     }
 
     public function create(): void
@@ -63,7 +64,7 @@ class CommandeControllerV1
             return;
         }
 
-        Reponse::cree($commande, '/api/v1/commandes/' . $id);
+        Reponse::cree(CommandePresenterV1::present($commande), '/api/v1/commandes/' . $id);
     }
 
     public function update(string $id): void
@@ -102,7 +103,7 @@ class CommandeControllerV1
             return;
         }
 
-        Reponse::ok($commande);
+        Reponse::ok(CommandePresenterV1::present($commande));
     }
 
     public function destroy(string $id): void

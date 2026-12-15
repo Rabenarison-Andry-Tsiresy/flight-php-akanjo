@@ -11,6 +11,7 @@ use app\controllers\CategoryManagementController;
 use app\controllers\CartController;
 use app\controllers\CheckoutController;
 use app\controllers\CommandeControllerV1;
+use app\controllers\CommandeControllerV2;
 use app\controllers\ManagementController;
 use app\controllers\OrderHistoryController;
 use app\controllers\ProfileController;
@@ -89,6 +90,8 @@ $router->group('', function(Router $router) use ($app) {
 	$router->post('/api/v1/commandes', [CommandeControllerV1::class, 'create']);
 	$router->put('/api/v1/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'update']);
 	$router->delete('/api/v1/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'destroy']);
+	$router->get('/api/v2/commandes', [CommandeControllerV2::class, 'index']);
+	$router->get('/api/v2/commandes/@id:[0-9]+', [CommandeControllerV2::class, 'show']);
 
 	$router->get('/hello-world/@name', function($name) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';
