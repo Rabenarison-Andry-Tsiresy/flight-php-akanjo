@@ -2,6 +2,7 @@
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 require dirname(__DIR__) . '/app/Helpers/DatabaseMigrations.php';
+require dirname(__DIR__) . '/app/Helpers/Translator.php';
 require dirname(__DIR__) . '/app/models/Stats.php';
 require dirname(__DIR__) . '/app/models/Product.php';
 require dirname(__DIR__) . '/app/models/Order.php';

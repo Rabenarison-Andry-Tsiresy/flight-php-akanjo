@@ -59,6 +59,28 @@ class Order
         return ['items' => $stmt->fetchAll(), 'total' => $total, 'pages' => max(1, (int) ceil($total / $perPage))];
     }
 
+    public static function all(): array
+    {
+        $stmt = Flight::db()->prepare(
+            'SELECT o.*, c.name AS customer_name, u.name AS user_name
+             FROM orders o
+             JOIN customers c ON c.id = o.customer_id
+             JOIN users u ON u.id = o.user_id
+             ORDER BY o.created_at DESC, o.id DESC'
+        );
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public static function updateDeliveryInfo(int $id, ?string $phone, ?string $address): bool
+    {
+        $stmt = Flight::db()->prepare(
+            'UPDATE orders SET delivery_phone = ?, delivery_address = ? WHERE id = ?'
+        );
+        $stmt->execute([$phone, $address, $id]);
+        return $stmt->rowCount() === 1;
+    }
+
     public static function overduePending(): array
     {
         $stmt = Flight::db()->prepare(
@@ -152,9 +174,9 @@ class Order
      * $lines = [['product_id' => 1, 'quantity' => 2], ...]
      * Lance une \DomainException si les lignes sont invalides ou si le stock est insuffisant.
      */
-    public static function create(int $customerId, int $userId, array $lines): int
+    public static function create(int $customerId, int $userId, array $lines, ?string $deliveryPhone = null, ?string $deliveryAddress = null): int
     {
-        return self::placeOrder($customerId, $userId, $lines, null);
+        return self::placeOrder($customerId, $userId, $lines, null, $deliveryPhone, $deliveryAddress);
     }
 
     public static function createForUser(int $userId, array $lines, array $customerData): int
@@ -162,7 +184,7 @@ class Order
         return self::placeOrder(null, $userId, $lines, $customerData);
     }
 
-    private static function placeOrder(?int $customerId, int $userId, array $lines, ?array $customerData): int
+    private static function placeOrder(?int $customerId, int $userId, array $lines, ?array $customerData, ?string $deliveryPhone = null, ?string $deliveryAddress = null): int
     {
         if (empty($lines)) {
             throw new \DomainException('La commande doit contenir au moins une ligne.');
@@ -208,8 +230,8 @@ class Order
                 throw new \DomainException('Les informations du client sont introuvables.');
             }
 
-            $phone = $customerData['phone'] ?? null;
-            $address = $customerData['address'] ?? null;
+            $phone = $customerData['phone'] ?? $deliveryPhone;
+            $address = $customerData['address'] ?? $deliveryAddress;
             $db->prepare(
                 'INSERT INTO orders
                  (customer_id, user_id, status, delivery_phone, delivery_address, payment_method, total)
