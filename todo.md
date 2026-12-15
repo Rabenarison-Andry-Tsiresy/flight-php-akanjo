@@ -81,13 +81,13 @@
 - [x] Ajouter les détails des erreurs champ par champ.
 
 ## Module B : Dépréciation de la v1 (Partie 8)
-- [ ] Créer `api/DeprecationMiddleware.php`.
-- [ ] Ajouter l'en-tête `Deprecation: true`.
-- [ ] Ajouter l'en-tête `Sunset`.
-- [ ] Ajouter l'en-tête `Link` vers la version de remplacement.
-- [ ] Appliquer le middleware uniquement au groupe `/api/v1`.
-- [ ] Vérifier que les routes v2 ne reçoivent pas ces en-têtes.
-- [ ] Vérifier qu'une version inexistante renvoie une erreur JSON 404.
+- [x] Créer `api/DeprecationMiddleware.php`.
+- [x] Ajouter l'en-tête `Deprecation: true`.
+- [x] Ajouter l'en-tête `Sunset`.
+- [x] Ajouter l'en-tête `Link` vers la version de remplacement.
+- [x] Appliquer le middleware uniquement au groupe `/api/v1`.
+- [x] Vérifier que les routes v2 ne reçoivent pas ces en-têtes.
+- [x] Vérifier qu'une version inexistante renvoie une erreur JSON 404.
 
 ## Module C : Documentation API (Partie 9)
 - [ ] Créer `docs/API.md`.
