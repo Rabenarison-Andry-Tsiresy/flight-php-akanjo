@@ -66,19 +66,19 @@
 # PERSONNE 2 — API REST v2, dépréciation et documentation
 
 ## Module A : Présentateurs et API v2 (Partie 7)
-- [ ] Créer `api/v1/CommandePresenterV1.php`.
-- [ ] Créer `api/v2/CommandePresenterV2.php`.
-- [ ] Vérifier que le présentateur v1 conserve exactement le format d'origine.
-- [ ] Transformer `date_cmd` en `date_commande` dans la v2.
-- [ ] Transformer `montant` en objet `{valeur, devise}`.
-- [ ] Ajouter l'enveloppe `{data, meta}`.
-- [ ] Créer `api/v2/CommandeControllerV2.php`.
-- [ ] Ajouter les routes `/api/v2/commandes`.
-- [ ] Implémenter la pagination avec `page` et `limite`.
-- [ ] Ajouter le filtre facultatif `statut`.
-- [ ] Implémenter les métadonnées de pagination.
-- [ ] Adapter les réponses d'erreur au format v2.
-- [ ] Ajouter les détails des erreurs champ par champ.
+- [x] Créer `api/v1/CommandePresenterV1.php`.
+- [x] Créer `api/v2/CommandePresenterV2.php`.
+- [x] Vérifier que le présentateur v1 conserve exactement le format d'origine.
+- [x] Transformer `date_cmd` en `date_commande` dans la v2.
+- [x] Transformer `montant` en objet `{valeur, devise}`.
+- [x] Ajouter l'enveloppe `{data, meta}`.
+- [x] Créer `api/v2/CommandeControllerV2.php`.
+- [x] Ajouter les routes `/api/v2/commandes`.
+- [x] Implémenter la pagination avec `page` et `limite`.
+- [x] Ajouter le filtre facultatif `statut`.
+- [x] Implémenter les métadonnées de pagination.
+- [x] Adapter les réponses d'erreur au format v2.
+- [x] Ajouter les détails des erreurs champ par champ.
 
 ## Module B : Dépréciation de la v1 (Partie 8)
 - [ ] Créer `api/DeprecationMiddleware.php`.
@@ -101,15 +101,15 @@
 - [ ] Rédiger un conseil de migration v1 vers v2 en 5 lignes maximum.
 
 ## Module D : Tests v2
-- [ ] Créer `tests/v2.sh`.
-- [ ] Tester la liste avec pagination.
-- [ ] Tester le filtre par statut.
-- [ ] Vérifier les métadonnées.
-- [ ] Vérifier le nouveau format du montant.
-- [ ] Vérifier le nouveau nom du champ date.
-- [ ] Tester les erreurs de validation détaillées.
-- [ ] Tester les ressources inexistantes.
-- [ ] Vérifier les codes HTTP.
+- [x] Créer `tests/v2.sh`.
+- [x] Tester la liste avec pagination.
+- [x] Tester le filtre par statut.
+- [x] Vérifier les métadonnées.
+- [x] Vérifier le nouveau format du montant.
+- [x] Vérifier le nouveau nom du champ date.
+- [x] Tester les erreurs de validation détaillées.
+- [x] Tester les ressources inexistantes.
+- [x] Vérifier les codes HTTP.
 
 ---
 
